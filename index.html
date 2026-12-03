@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KetoTrack</title>
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KetoTrack" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #0b0a1a;
+      --card: #17152e;
+      --card-2: #221f3f;
+      --border: #332f5c;
+      --text: #f5f3ff;
+      --muted: #a5a1c9;
+      --accent: #8b5cf6;
+      --accent-dark: #7c3aed;
+      --green: #34d399;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --blue: #38bdf8;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: calc(80px + env(safe-area-inset-bottom)); line-height: 1.4; }
+    header {
+      background: linear-gradient(135deg, #2e1065 0%, #0b0a1a 100%);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand small { display: block; font-size: 0.7rem; color: #c4b5fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .date-nav { display: flex; align-items: center; gap: 4px; }
+    .date-nav button { background: var(--card-2); border: 1px solid var(--border); padding: 6px 10px; font-size: 1rem; line-height: 1; }
+    .date-nav input { width: 132px; padding: 6px 6px; font-size: 16px; }
+    .today-link { font-size: 0.7rem; color: #c4b5fd; text-align: right; margin-top: 4px; min-height: 1em; }
+    .today-link a { color: #c4b5fd; }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    .kcal-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 108px; height: 108px; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .ring-center strong { font-size: 1.3rem; }
+    .ring-center span { font-size: 0.68rem; color: var(--muted); }
+    .macro-bars { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .m-row { font-size: 0.78rem; }
+    .m-head { display: flex; justify-content: space-between; margin-bottom: 3px; gap: 6px; }
+    .bar-bg { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; width: 0%; }
+    .summary-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .mb8 { margin-bottom: 8px; } .mb10 { margin-bottom: 10px; }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+    input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px;
+      font-size: 16px; /* 16px evita lo zoom automatico su iPhone */
+    }
+    input[type="checkbox"] { width: auto; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    button { background: var(--accent-dark); color: #fff; border: none; border-radius: 9px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    button:active { transform: scale(0.97); }
+    .btn-secondary { background: var(--card-2); border: 1px solid var(--border); }
+    .btn-gold { background: #b45309; }
+    .btn-danger { background: #7f1d1d; }
+    .btn-small { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-block { width: 100%; }
+    .icon-btn { background: var(--card-2); border: 1px solid var(--border); padding: 6px 9px; font-size: 0.8rem; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 0.76rem; cursor: pointer; }
+    .chip:active { border-color: var(--accent); }
+    #quickChips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    #quickChips .chip { white-space: nowrap; flex-shrink: 0; }
+    .preview { font-size: 0.78rem; color: #c4b5fd; margin: -2px 0 10px; min-height: 1.1em; }
+
+    .meal-group { margin-bottom: 10px; }
+    .meal-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: #c4b5fd; font-weight: 700; margin: 4px 2px 6px; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; gap: 8px; }
+    .log-info { min-width: 0; }
+    .log-info strong { display: block; font-size: 0.88rem; }
+    .log-info span { font-size: 0.74rem; color: var(--muted); }
+    .log-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .coach-option { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 11px; margin-bottom: 9px; }
+    .coach-option h4 { font-size: 0.9rem; color: #c4b5fd; margin-bottom: 4px; }
+    .coach-option ul { margin-left: 16px; font-size: 0.82rem; margin-bottom: 6px; }
+    .coach-meta { font-size: 0.76rem; color: var(--gold); font-weight: 600; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+    .measure-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .measure-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; font-size: 0.85rem; }
+    .measure-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.72rem; color: var(--muted); }
+    .m-box { background: var(--card); padding: 5px 6px; border-radius: 6px; text-align: center; }
+    .m-box b { display: block; font-size: 0.82rem; color: var(--text); }
+    .diff-neg { color: var(--green); font-weight: 700; }
+    .diff-pos { color: #f87171; font-weight: 700; }
+
+    .day-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; cursor: pointer; }
+    .day-row .d { font-size: 0.85rem; font-weight: 600; }
+    .day-row .v { font-size: 0.74rem; color: var(--muted); }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
+    .stat b { display: block; font-size: 1rem; }
+    .stat span { font-size: 0.68rem; color: var(--muted); }
+
+    .badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: rgba(139, 92, 246, 0.2); color: #ddd6fe; white-space: nowrap; }
+    .badge.ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .badge.bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .banner { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .banner.info { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.5); }
+
+    .food-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+    .food-row:last-child { border-bottom: none; }
+    .food-row small { color: var(--muted); display: block; font-size: 0.72rem; }
+
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0b0a1a; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 30; }
+    .nav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 0.66rem; padding: 4px 2px; border-radius: 8px; flex: 1; font-weight: 600; }
+    .nav-btn.active { color: #ddd6fe; background: rgba(139, 92, 246, 0.16); }
+    .nav-btn .ico { font-size: 1.15rem; margin-bottom: 2px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; }
+
+    #toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #2e1065; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; display: none; align-items: center; gap: 12px; z-index: 60; max-width: 92vw; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    #toast.show { display: flex; }
+    #toast button { padding: 5px 10px; font-size: 0.8rem; background: var(--accent); }
+    .chart-wrap svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div class="brand">
+      <img src="icon-192.png" alt="" />
+      <div>
+        <h1>KetoTrack</h1>
+        <small id="headTargets">—</small>
+      </div>
+    </div>
+    <div class="date-nav">
+      <button onclick="shiftDate(-1)" aria-label="Giorno precedente">‹</button>
+      <input type="date" id="currentDate" />
+      <button onclick="shiftDate(1)" aria-label="Giorno successivo">›</button>
+    </div>
+  </div>
+  <div class="today-link" id="todayLink"></div>
+</header>
+
+<div class="container">
+
+  <div id="importBanner" class="banner info" style="display:none;">
+    <span>Ho trovato i dati di <b>Coach Keto</b> su questo telefono. Vuoi importarli?</span>
+    <button class="btn-small" onclick="importFromCoachKeto()">Importa</button>
+  </div>
+  <div id="backupBanner" class="banner" style="display:none;">
+    <span id="backupBannerText"></span>
+    <button class="btn-small btn-gold" onclick="exportBackup()">Backup</button>
+  </div>
+
+  <!-- RIEPILOGO (Diario e Coach) -->
+  <div class="card" id="summaryCard">
+    <div class="card-title">
+      <span id="summaryTitle">Bilancio di oggi</span>
+      <span class="badge ok" id="statusBadge">Cheto OK</span>
+    </div>
+    <div class="kcal-hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 108 108">
+          <circle cx="54" cy="54" r="44" stroke="#0b0a1a" stroke-width="11" fill="none" />
+          <circle id="kcalRing" cx="54" cy="54" r="44" stroke="#8b5cf6" stroke-width="11" fill="none" stroke-dasharray="276.5" stroke-dashoffset="276.5" stroke-linecap="round" />
+        </svg>
+        <div class="ring-center">
+          <strong id="totKcal">0</strong>
+          <span id="remKcal">di 0 kcal</span>
+        </div>
+      </div>
+      <div class="macro-bars">
+        <div class="m-row">
+          <div class="m-head"><span id="lblCarb">Carboidrati</span><strong id="totCarb">0g</strong></div>
+          <div class="bar-bg"><div class="bar-fill" id="barCarb" style="background:var(--gold);"></div></div>
+        </div>
+        <div class="m-row">
+          <div class="m-head"><span id="lblProt">Proteine</span><strong id="totProt">0g</strong></div>
+          <div class="bar-bg"><div class="bar-fill" id="barProt" style="background:var(--blue);"></div></div>
+        </div>
+        <div class="m-row">
+          <div class="m-head"><span id="lblFat">Grassi</span><strong id="totFat">0g</strong></div>
+          <div class="bar-bg"><div class="bar-fill" id="barFat" style="background:var(--pink);"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="summary-foot">
+      <span>Restano: <strong id="marginText" style="color:#fff;">—</strong></span>
+      <span id="eggAlert" style="color:#fbbf24;"></span>
+    </div>
+  </div>
+
+  <!-- TAB DIARIO -->
+  <div id="tab-diario" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Aggiungi alimento</span>
+        <button class="btn-secondary btn-small" onclick="openFoodModal()">+ Nuovo cibo</button>
+      </div>
+
+      <div class="chips" id="quickChips"></div>
+
+      <div class="mb8">
+        <label>Cerca</label>
+        <input type="search" id="foodSearch" placeholder="es. pollo, mozzarella…" oninput="renderFoodSelect()" />
+      </div>
+      <div class="grid-2 mb8">
+        <div>
+          <label>Alimento</label>
+          <select id="foodSelect" onchange="onFoodSelectChange()"></select>
+        </div>
+        <div>
+          <label>Pasto</label>
+          <select id="mealType"></select>
+        </div>
+      </div>
+      <div class="grid-2 mb8">
+        <div>
+          <label>Quantità (g / ml)</label>
+          <input type="number" id="foodQty" value="100" min="1" step="1" inputmode="decimal" oninput="updatePreview()" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn-block" onclick="addLogEntry()">+ Aggiungi</button>
+        </div>
+      </div>
+      <div class="preview" id="addPreview"></div>
+
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div class="muted" style="margin-bottom:6px;">Combo rapide (poi puoi modificare ogni voce):</div>
+        <div class="chips" style="margin-bottom:0;">
+          <span class="chip" onclick="addPresetCombo('colazione_uova')">🍳 Colazione 2 uova</span>
+          <span class="chip" onclick="addPresetCombo('pranzo_affettati_mozz')">🥗 Pranzo affettati + mozzarella</span>
+          <span class="chip" onclick="addPresetCombo('cena_pollo_mozz_iceberg')">🍗 Cena pollo + mozzarella</span>
+          <span class="chip" onclick="addPresetCombo('vino_1')">🍷 1 calice di vino</span>
+          <span class="chip" onclick="addPresetCombo('vodka_zero')">🍸 Vodka tonica zero</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="logTitle">Voci di oggi</span>
+        <button class="btn-secondary btn-small" onclick="copyPreviousDay()">Copia giorno prima</button>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <!-- TAB STORICO -->
+  <div id="tab-storico" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Media ultimi 7 giorni</span><span class="badge" id="avgDays">0 giorni</span></div>
+      <div class="stat-grid">
+        <div class="stat"><b id="avgKcal">—</b><span>kcal</span></div>
+        <div class="stat"><b id="avgCarb">—</b><span>Carb</span></div>
+        <div class="stat"><b id="avgProt">—</b><span>Prot</span></div>
+        <div class="stat"><b id="avgFat">—</b><span>Grassi</span></div>
+      </div>
+      <div class="muted" style="margin-top:8px;" id="ketoStreak"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Giorni registrati</span><span class="badge" id="daysCount">0</span></div>
+      <div class="muted mb8">Tocca un giorno per aprirlo nel diario.</div>
+      <div id="daysList"></div>
+      <button class="btn-secondary btn-block" id="moreDaysBtn" style="display:none; margin-top:4px;" onclick="daysLimit += 30; renderHistory();">Mostra altri</button>
+    </div>
+  </div>
+
+  <!-- TAB COACH -->
+  <div id="tab-coach" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Coach al grammo</span><span class="badge">Auto</span></div>
+      <p class="muted mb10">Propone piatti calibrati sui macro che restano, evitando le uova se le hai già mangiate e mettendo prima le proteine non ancora usate oggi.</p>
+      <div class="grid-2 mb10">
+        <div>
+          <label>Per quale pasto?</label>
+          <select id="coachMealTarget">
+            <option value="Cena">Cena</option>
+            <option value="Pranzo">Pranzo</option>
+            <option value="Spuntino">Spuntino</option>
+          </select>
+        </div>
+        <div>
+          <label>Preferenza</label>
+          <select id="coachPreference">
+            <option value="tutto">Tutte le opzioni</option>
+            <option value="carne">Carne</option>
+            <option value="pesce">Pesce</option>
+            <option value="affettati_formaggi">Affettati e formaggi</option>
+            <option value="leggero">Leggero</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-block" onclick="generateCoachOptions()">Genera proposte</button>
+    </div>
+    <div id="coachResults"></div>
+  </div>
+
+  <!-- TAB MISURE -->
+  <div id="tab-misure" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Peso e misure</span><span class="badge">1 per giorno</span></div>
+      <div class="grid-2 mb8">
+        <div><label>Data</label><input type="date" id="mDate" onchange="loadMeasurementIntoForm()" /></div>
+        <div><label>Peso (kg)</label><input type="number" id="mPeso" step="0.1" inputmode="decimal" placeholder="es. 71.5" /></div>
+      </div>
+      <div class="grid-3 mb8">
+        <div><label>Vita</label><input type="number" id="mVita" step="0.5" inputmode="decimal" placeholder="cm" /></div>
+        <div><label>Fianchi</label><input type="number" id="mFianchi" step="0.5" inputmode="decimal" placeholder="cm" /></div>
+        <div><label>Petto</label><input type="number" id="mPetto" step="0.5" inputmode="decimal" placeholder="cm" /></div>
+      </div>
+      <div class="grid-3 mb10">
+        <div><label>Coscia</label><input type="number" id="mCoscia" step="0.5" inputmode="decimal" placeholder="cm" /></div>
+        <div><label>Ginocchio</label><input type="number" id="mGinocchio" step="0.5" inputmode="decimal" placeholder="cm" /></div>
+        <div><label>Braccio</label><input type="number" id="mBraccio" step="0.5" inputmode="decimal" placeholder="cm" /></div>
+      </div>
+      <button class="btn-block" onclick="saveMeasurement()">Salva</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Andamento peso</span><span class="badge" id="weightDelta">—</span></div>
+      <div class="chart-wrap" id="weightChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Storico misure</span><span class="badge" id="measureCount">0</span></div>
+      <div id="measureHistory"></div>
+    </div>
+  </div>
+
+  <!-- TAB ALTRO -->
+  <div id="tab-altro" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Obiettivi giornalieri</span></div>
+      <div class="grid-2 mb8">
+        <div><label>Calorie (kcal)</label><input type="number" id="cfgKcal" inputmode="numeric" /></div>
+        <div><label>Carboidrati max (g)</label><input type="number" id="cfgCarb" inputmode="numeric" /></div>
+      </div>
+      <div class="grid-2 mb10">
+        <div><label>Proteine (g)</label><input type="number" id="cfgProt" inputmode="numeric" /></div>
+        <div><label>Grassi (g)</label><input type="number" id="cfgFat" inputmode="numeric" /></div>
+      </div>
+      <button class="btn-block" onclick="saveSettingsForm()">Salva obiettivi</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💾 Dati e backup</span><span class="badge" id="persistBadge">…</span></div>
+      <p class="muted mb10" id="storageInfo">I dati sono salvati in un database sul telefono e restano anche quando l'app si aggiorna.</p>
+      <p class="muted mb10" id="lastBackupText"></p>
+      <div class="grid-2 mb8">
+        <button class="btn-secondary" onclick="exportBackup()">Esporta backup</button>
+        <button class="btn-gold" onclick="document.getElementById('importFile').click()">Importa backup</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importBackupFile(event)" />
+      <button class="btn-secondary btn-block" id="importCoachBtn" style="display:none;" onclick="importFromCoachKeto()">Importa dati da Coach Keto</button>
+      <p class="muted" style="margin-top:8px;">Il backup importa anche i file esportati da Coach Keto.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>I miei alimenti</span>
+        <button class="btn-secondary btn-small" onclick="openFoodModal()">+ Nuovo</button>
+      </div>
+      <div id="foodsList"></div>
+      <button class="btn-secondary btn-block" style="margin-top:8px;" onclick="restoreDefaultFoods()">Ripristina alimenti predefiniti</button>
+    </div>
+
+    <p class="muted" style="text-align:center; margin:6px 0 10px;">KetoTrack <span id="appVersion"></span></p>
+  </div>
+
+</div>
+
+<!-- MODAL MODIFICA VOCE -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="card-title"><span>Modifica voce</span><button class="btn-danger btn-small" onclick="closeModal('editModal')">✕</button></div>
+    <input type="hidden" id="editLogId" />
+    <div class="mb8"><label>Nome</label><input type="text" id="editLogName" /></div>
+    <div class="grid-2 mb8">
+      <div><label>Pasto</label><select id="editLogMeal"></select></div>
+      <div><label>Grammi / ml (ricalcola)</label><input type="number" id="editLogQty" step="1" inputmode="decimal" oninput="recalcEditModal()" /></div>
+    </div>
+    <div class="grid-2 mb8">
+      <div><label>Calorie</label><input type="number" id="editLogKcal" step="1" inputmode="decimal" /></div>
+      <div><label>Carboidrati (g)</label><input type="number" id="editLogCarb" step="0.1" inputmode="decimal" /></div>
+    </div>
+    <div class="grid-2 mb10">
+      <div><label>Proteine (g)</label><input type="number" id="editLogProt" step="0.1" inputmode="decimal" /></div>
+      <div><label>Grassi (g)</label><input type="number" id="editLogFat" step="0.1" inputmode="decimal" /></div>
+    </div>
+    <button class="btn-block" onclick="saveEditedLog()">Salva modifiche</button>
+  </div>
+</div>
+
+<!-- MODAL ALIMENTO -->
+<div class="modal-backdrop" id="foodModal">
+  <div class="modal">
+    <div class="card-title"><span id="foodModalTitle">Nuovo alimento</span><button class="btn-danger btn-small" onclick="closeModal('foodModal')">✕</button></div>
+    <p class="muted mb8">Valori per 100 g / 100 ml (li trovi sull'etichetta).</p>
+    <input type="hidden" id="cfId" />
+    <div class="mb8"><label>Nome</label><input type="text" id="cfName" placeholder="es. Bresaola" /></div>
+    <div class="grid-2 mb8">
+      <div>
+        <label>Categoria</label>
+        <select id="cfCat"></select>
+      </div>
+      <div><label>Porzione abituale (g/ml)</label><input type="number" id="cfDefaultQty" value="100" inputmode="decimal" /></div>
+    </div>
+    <div class="grid-2 mb8">
+      <div><label>Calorie</label><input type="number" id="cfKcal" step="0.1" inputmode="decimal" /></div>
+      <div><label>Carboidrati</label><input type="number" id="cfCarb" step="0.1" inputmode="decimal" /></div>
+    </div>
+    <div class="grid-2 mb8">
+      <div><label>Proteine</label><input type="number" id="cfProt" step="0.1" inputmode="decimal" /></div>
+      <div><label>Grassi</label><input type="number" id="cfFat" step="0.1" inputmode="decimal" /></div>
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; margin:6px 0 12px; font-size:0.82rem; color:var(--text);">
+      <input type="checkbox" id="cfQuick" checked /> Mostra nei preferiti
+    </label>
+    <button class="btn-block" onclick="saveFoodForm()">Salva alimento</button>
+  </div>
+</div>
+
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" style="display:none;"></button></div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="diario" onclick="switchTab('diario')"><span class="ico">🍽️</span>Diario</button>
+  <button class="nav-btn" data-tab="storico" onclick="switchTab('storico')"><span class="ico">📅</span>Storico</button>
+  <button class="nav-btn" data-tab="coach" onclick="switchTab('coach')"><span class="ico">🌿</span>Coach</button>
+  <button class="nav-btn" data-tab="misure" onclick="switchTab('misure')"><span class="ico">📏</span>Misure</button>
+  <button class="nav-btn" data-tab="altro" onclick="switchTab('altro')"><span class="ico">⚙️</span>Altro</button>
+</nav>
+
+<script>
+// ⚠️ Ad ogni aggiornamento cambia questo numero E quello in sw.js
+const APP_VERSION = '1.0.0';
+
+const MEALS = ['Colazione', 'Pranzo', 'Spuntino', 'Cena', 'Bevande / Extra'];
+const CATS = {
+  proteina: 'Carne / Pesce / Affettati',
+  latticini: 'Formaggi / Latticini',
+  uova: 'Uova',
+  verdura: 'Verdura',
+  grassi: 'Olio / Frutta secca / Grassi',
+  bevanda: 'Bevande / Alcol',
+  altro: 'Altro'
+};
+const DEFAULT_SETTINGS = { kcal: 1450, carb: 25, prot: 95, fat: 100 };
+
+const DEFAULT_FOODS = [
+  { id: 'uova', name: 'Uova intere (1 uovo ≈ 60g)', cat: 'uova', kcal: 143, carb: 0.7, prot: 12.6, fat: 9.5, defQty: 120, quick: true },
+  { id: 'cotto_nat', name: 'Prosciutto cotto naturale', cat: 'proteina', kcal: 140, carb: 0.6, prot: 21.0, fat: 4.6, defQty: 50, quick: true },
+  { id: 'crudo', name: 'Prosciutto crudo San Daniele/Praga', cat: 'proteina', kcal: 278, carb: 0.0, prot: 26.7, fat: 17.8, defQty: 18, quick: true },
+  { id: 'mozz_sl', name: 'Mozzarella senza lattosio', cat: 'latticini', kcal: 250, carb: 0.6, prot: 18.1, fat: 18.8, defQty: 80, quick: true },
+  { id: 'polletto', name: 'Polletto / Petto di pollo cotto', cat: 'proteina', kcal: 180, carb: 0.0, prot: 27.0, fat: 8.0, defQty: 100, quick: true },
+  { id: 'roastbeef', name: 'Roast-beef Black Angus', cat: 'proteina', kcal: 125, carb: 0.0, prot: 24.0, fat: 3.0, defQty: 120 },
+  { id: 'salmone', name: 'Salmone fresco / affumicato', cat: 'proteina', kcal: 208, carb: 0.0, prot: 20.0, fat: 13.0, defQty: 120 },
+  { id: 'tonno_nat', name: 'Tonno al naturale sgocciolato', cat: 'proteina', kcal: 105, carb: 0.0, prot: 24.0, fat: 0.8, defQty: 100 },
+  { id: 'kebab', name: 'Carne kebab solo carne', cat: 'proteina', kcal: 215, carb: 1.5, prot: 21.0, fat: 13.5, defQty: 150 },
+  { id: 'grana', name: 'Grana / Parmigiano', cat: 'latticini', kcal: 392, carb: 0.0, prot: 33.0, fat: 28.0, defQty: 25 },
+  { id: 'philadelphia', name: 'Philadelphia', cat: 'latticini', kcal: 250, carb: 3.8, prot: 6.2, fat: 23.5, defQty: 40 },
+  { id: 'rucola', name: 'Rucola', cat: 'verdura', kcal: 25, carb: 1.5, prot: 2.6, fat: 0.7, defQty: 60, quick: true },
+  { id: 'iceberg', name: 'Insalata Iceberg', cat: 'verdura', kcal: 14, carb: 1.9, prot: 0.9, fat: 0.1, defQty: 75, quick: true },
+  { id: 'valeriana', name: 'Valerianella', cat: 'verdura', kcal: 21, carb: 1.4, prot: 2.0, fat: 0.4, defQty: 100 },
+  { id: 'olio_evo', name: 'Olio EVO (1 cucchiaio ≈ 10g)', cat: 'grassi', kcal: 900, carb: 0.0, prot: 0.0, fat: 100.0, defQty: 10, quick: true },
+  { id: 'mandorle', name: 'Mandorle', cat: 'grassi', kcal: 579, carb: 4.5, prot: 21.0, fat: 50.0, defQty: 20 },
+  { id: 'cioccolatino', name: 'Cioccolatino fondente (1 pezzo ≈ 10g)', cat: 'grassi', kcal: 540, carb: 2.5, prot: 0.8, fat: 34.0, defQty: 10, quick: true },
+  { id: 'olive', name: 'Olive verdi/nere denocciolate', cat: 'grassi', kcal: 145, carb: 1.0, prot: 1.0, fat: 15.0, defQty: 25 },
+  { id: 'vino', name: 'Vino rosso/bianco (1 calice ≈ 110ml)', cat: 'bevanda', kcal: 77, carb: 1.6, prot: 0.1, fat: 0.0, defQty: 110, quick: true },
+  { id: 'vodka_tonica', name: 'Vodka + Tonica Zero (1 bicchiere ≈ 200ml)', cat: 'bevanda', kcal: 46, carb: 0.0, prot: 0.0, fat: 0.0, defQty: 200, quick: true },
+  { id: 'caffe_grappa', name: 'Caffè corretto grappa', cat: 'bevanda', kcal: 65, carb: 0.2, prot: 0.1, fat: 0.0, defQty: 50 }
+];
+
+// ================= DATABASE LOCALE (IndexedDB) =================
+const DB_NAME = 'ketotrack';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains('entries')) d.createObjectStore('entries', { keyPath: 'id' }).createIndex('date', 'date');
+      if (!d.objectStoreNames.contains('foods')) d.createObjectStore('foods', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('measurements')) d.createObjectStore('measurements', { keyPath: 'id' }).createIndex('date', 'date');
+      if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv', { keyPath: 'key' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(store).objectStore(store).getAll();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+function idbWrite(store, fn) {
+  return new Promise((resolve, reject) => {
+    const t = db.transaction(store, 'readwrite');
+    fn(t.objectStore(store));
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
+  });
+}
+
+const dbPut = (store, val) => idbWrite(store, s => s.put(val)).catch(onDbError);
+const dbPutMany = (store, vals) => idbWrite(store, s => vals.forEach(v => s.put(v))).catch(onDbError);
+const dbDel = (store, key) => idbWrite(store, s => s.delete(key)).catch(onDbError);
+const kvSet = (key, value) => dbPut('kv', { key, value });
+
+function dbReplaceAll(data) {
+  return new Promise((resolve, reject) => {
+    const stores = ['entries', 'foods', 'measurements', 'kv'];
+    const t = db.transaction(stores, 'readwrite');
+    stores.forEach(s => t.objectStore(s).clear());
+    data.entries.forEach(e => t.objectStore('entries').put(e));
+    data.foods.forEach(f => t.objectStore('foods').put(f));
+    data.measurements.forEach(m => t.objectStore('measurements').put(m));
+    t.objectStore('kv').put({ key: 'settings', value: data.settings });
+    t.objectStore('kv').put({ key: 'lastBackup', value: S.lastBackup || 0 });
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
+  });
+}
+
+function onDbError(err) {
+  console.error(err);
+  showToast('⚠️ Errore nel salvataggio: ' + (err && err.message ? err.message : err));
+}
+
+// Dati in memoria (copia del database)
+const S = { settings: { ...DEFAULT_SETTINGS }, foods: [], entries: [], measurements: [], lastBackup: 0 };
+
+async function loadAll() {
+  const [entries, foods, measurements, kv] = await Promise.all([
+    idbGetAll('entries'), idbGetAll('foods'), idbGetAll('measurements'), idbGetAll('kv')
+  ]);
+  S.entries = entries;
+  S.measurements = measurements;
+  const kvMap = Object.fromEntries(kv.map(x => [x.key, x.value]));
+  S.settings = { ...DEFAULT_SETTINGS, ...(kvMap.settings || {}) };
+  S.lastBackup = kvMap.lastBackup || 0;
+
+  // Aggiunge gli alimenti predefiniti mancanti (non tocca quelli modificati o nascosti)
+  const missing = DEFAULT_FOODS.filter(df => !foods.some(f => f.id === df.id));
+  if (missing.length) {
+    await dbPutMany('foods', missing);
+    foods.push(...missing);
+  }
+  S.foods = foods;
+}
+
+// ================= UTILITY =================
+function uid() {
+  return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// Data LOCALE (non UTC): così i pasti dopo mezzanotte finiscono nel giorno giusto
+function localDateStr(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function todayStr() { return localDateStr(); }
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return localDateStr(new Date(y, m - 1, d + n));
+}
+function fmtDate(dateStr, opts = { weekday: 'short', day: 'numeric', month: 'short' }) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('it-IT', opts);
+}
+function curDate() { return document.getElementById('currentDate').value || todayStr(); }
+function shortName(name) { return String(name).split('(')[0].trim(); }
+function r1(n) { return Math.round(n * 10) / 10; }
+function getFood(id) { return S.foods.find(f => f.id === id) || null; }
+function num(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+
+function macrosFor(food, qty) {
+  const r = qty / 100;
+  return { kcal: Math.round(food.kcal * r), carb: r1(food.carb * r), prot: r1(food.prot * r), fat: r1(food.fat * r) };
+}
+
+function makeEntry(date, meal, food, qty) {
+  return { id: uid(), date, meal, foodId: food.id, name: shortName(food.name), cat: food.cat, qty, ...macrosFor(food, qty), createdAt: Date.now() };
+}
+
+function entriesFor(date) {
+  return S.entries
+    .filter(e => e.date === date)
+    .sort((a, b) => (MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal)) || ((a.createdAt || 0) - (b.createdAt || 0)));
+}
+
+function totalsFor(date) {
+  return entriesFor(date).reduce((acc, x) => {
+    acc.kcal += x.kcal || 0; acc.carb += x.carb || 0; acc.prot += x.prot || 0; acc.fat += x.fat || 0;
+    if (x.cat === 'uova' || String(x.name).toLowerCase().includes('uov')) acc.hasEggs = true;
+    acc.usedFoods.add(x.foodId);
+    acc.count++;
+    return acc;
+  }, { kcal: 0, carb: 0, prot: 0, fat: 0, hasEggs: false, usedFoods: new Set(), count: 0 });
+}
+
+function defaultMealForNow() {
+  const h = new Date().getHours();
+  if (h < 11) return 'Colazione';
+  if (h < 15) return 'Pranzo';
+  if (h < 18.5) return 'Spuntino';
+  return 'Cena';
+}
+
+let toastTimer = null;
+function showToast(msg, actionLabel, actionFn, ms = 4000) {
+  const t = document.getElementById('toast');
+  const b = document.getElementById('toastBtn');
+  document.getElementById('toastMsg').textContent = msg;
+  if (actionLabel) {
+    b.textContent = actionLabel;
+    b.style.display = '';
+    b.onclick = () => { t.classList.remove('show'); actionFn(); };
+  } else {
+    b.style.display = 'none';
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ================= DIARIO =================
+async function addEntries(list, msg) {
+  S.entries.push(...list);
+  await dbPutMany('entries', list);
+  renderAll();
+  const ids = list.map(e => e.id);
+  showToast(msg, 'Annulla', async () => {
+    S.entries = S.entries.filter(e => !ids.includes(e.id));
+    await idbWrite('entries', s => ids.forEach(id => s.delete(id))).catch(onDbError);
+    renderAll();
+  });
+}
+
+function addLogEntry() {
+  const food = getFood(document.getElementById('foodSelect').value);
+  const qty = num('foodQty') || 0;
+  if (!food || qty <= 0) return;
+  const meal = document.getElementById('mealType').value;
+  addEntries([makeEntry(curDate(), meal, food, qty)], `${shortName(food.name)} aggiunto a ${meal}`);
+}
+
+const COMBOS = {
+  colazione_uova: [['Colazione', 'uova', 120]],
+  pranzo_affettati_mozz: [['Pranzo', 'cotto_nat', 50], ['Pranzo', 'crudo', 18], ['Pranzo', 'mozz_sl', 80], ['Pranzo', 'rucola', 60]],
+  cena_pollo_mozz_iceberg: [['Cena', 'polletto', 97], ['Cena', 'mozz_sl', 20], ['Cena', 'iceberg', 73], ['Cena', 'olio_evo', 10]],
+  vino_1: [['Bevande / Extra', 'vino', 110]],
+  vodka_zero: [['Bevande / Extra', 'vodka_tonica', 200]]
+};
+
+function addPresetCombo(type) {
+  const date = curDate();
+  const list = (COMBOS[type] || []).map(([meal, id, qty]) => {
+    const f = getFood(id);
+    return f ? makeEntry(date, meal, f, qty) : null;
+  }).filter(Boolean);
+  if (list.length) addEntries(list, `Combo aggiunta (${list.length} voci)`);
+}
+
+function copyPreviousDay() {
+  const date = curDate();
+  const prev = entriesFor(addDays(date, -1));
+  if (!prev.length) { showToast('Il giorno prima non ha voci.'); return; }
+  const list = prev.map(e => ({ ...e, id: uid(), date, createdAt: Date.now() }));
+  addEntries(list, `Copiate ${list.length} voci dal giorno prima`);
+}
+
+async function deleteLog(id) {
+  const item = S.entries.find(e => e.id === id);
+  if (!item) return;
+  S.entries = S.entries.filter(e => e.id !== id);
+  await dbDel('entries', id);
+  renderAll();
+  showToast(`${item.name} eliminato`, 'Annulla', async () => {
+    S.entries.push(item);
+    await dbPut('entries', item);
+    renderAll();
+  });
+}
+
+let editBaseRatio = null;
+function openEditLog(id) {
+  const item = S.entries.find(e => e.id === id);
+  if (!item) return;
+  document.getElementById('editLogId').value = item.id;
+  document.getElementById('editLogName').value = item.name;
+  document.getElementById('editLogMeal').value = item.meal;
+  document.getElementById('editLogQty').value = item.qty;
+  document.getElementById('editLogKcal').value = item.kcal;
+  document.getElementById('editLogCarb').value = item.carb;
+  document.getElementById('editLogProt').value = item.prot;
+  document.getElementById('editLogFat').value = item.fat;
+  const food = getFood(item.foodId);
+  if (food) editBaseRatio = { kcal: food.kcal / 100, carb: food.carb / 100, prot: food.prot / 100, fat: food.fat / 100 };
+  else if (item.qty > 0) editBaseRatio = { kcal: item.kcal / item.qty, carb: item.carb / item.qty, prot: item.prot / item.qty, fat: item.fat / item.qty };
+  else editBaseRatio = null;
+  openModal('editModal');
+}
+
+function recalcEditModal() {
+  if (!editBaseRatio) return;
+  const q = num('editLogQty') || 0;
+  document.getElementById('editLogKcal').value = Math.round(editBaseRatio.kcal * q);
+  document.getElementById('editLogCarb').value = r1(editBaseRatio.carb * q);
+  document.getElementById('editLogProt').value = r1(editBaseRatio.prot * q);
+  document.getElementById('editLogFat').value = r1(editBaseRatio.fat * q);
+}
+
+async function saveEditedLog() {
+  const id = document.getElementById('editLogId').value;
+  const idx = S.entries.findIndex(e => e.id === id);
+  if (idx === -1) return;
+  const updated = {
+    ...S.entries[idx],
+    name: document.getElementById('editLogName').value.trim() || S.entries[idx].name,
+    meal: document.getElementById('editLogMeal').value,
+    qty: num('editLogQty') || 0,
+    kcal: num('editLogKcal') || 0,
+    carb: num('editLogCarb') || 0,
+    prot: num('editLogProt') || 0,
+    fat: num('editLogFat') || 0
+  };
+  S.entries[idx] = updated;
+  await dbPut('entries', updated);
+  closeModal('editModal');
+  renderAll();
+}
+
+// ================= SELEZIONE ALIMENTI =================
+function visibleFoods() { return S.foods.filter(f => !f.hidden); }
+
+function normalizeText(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+function renderFoodSelect() {
+  const sel = document.getElementById('foodSelect');
+  const prev = sel.value;
+  const q = normalizeText(document.getElementById('foodSearch').value.trim());
+  const foods = visibleFoods().filter(f => !q || normalizeText(f.name).includes(q));
+  sel.innerHTML = '';
+  Object.keys(CATS).forEach(cat => {
+    const list = foods.filter(f => (f.cat || 'altro') === cat).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+    if (!list.length) return;
+    const g = document.createElement('optgroup');
+    g.label = CATS[cat];
+    list.forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.id;
+      o.textContent = `${shortName(f.name)} · ${f.kcal} kcal`;
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  if (!foods.length) {
+    const o = document.createElement('option');
+    o.value = ''; o.textContent = 'Nessun risultato';
+    sel.appendChild(o);
+  }
+  if (foods.some(f => f.id === prev)) sel.value = prev;
+  onFoodSelectChange(foods.some(f => f.id === prev));
+}
+
+function renderQuickChips() {
+  const chips = document.getElementById('quickChips');
+  chips.innerHTML = '';
+  visibleFoods().filter(f => f.quick).forEach(f => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = `${shortName(f.name)} ${f.defQty}g`;
+    c.onclick = () => {
+      document.getElementById('foodSearch').value = '';
+      renderFoodSelect();
+      document.getElementById('foodSelect').value = f.id;
+      document.getElementById('foodQty').value = f.defQty;
+      updatePreview();
+    };
+    chips.appendChild(c);
+  });
+}
+
+function onFoodSelectChange(keepQty) {
+  const f = getFood(document.getElementById('foodSelect').value);
+  if (f && keepQty !== true) document.getElementById('foodQty').value = f.defQty || 100;
+  updatePreview();
+}
+
+function updatePreview() {
+  const f = getFood(document.getElementById('foodSelect').value);
+  const qty = num('foodQty') || 0;
+  const el = document.getElementById('addPreview');
+  if (!f || qty <= 0) { el.textContent = ''; return; }
+  const m = macrosFor(f, qty);
+  el.textContent = `= ${m.kcal} kcal • C ${m.carb}g • P ${m.prot}g • G ${m.fat}g`;
+}
+
+// ================= RENDER =================
+function renderSummary() {
+  const date = curDate();
+  const tot = totalsFor(date);
+  const s = S.settings;
+  const isToday = date === todayStr();
+
+  document.getElementById('headTargets').textContent = `${s.kcal} kcal • ${s.carb}g C`;
+  document.getElementById('summaryTitle').textContent = isToday ? 'Bilancio di oggi' : `Bilancio di ${fmtDate(date)}`;
+  document.getElementById('logTitle').textContent = isToday ? 'Voci di oggi' : `Voci di ${fmtDate(date)}`;
+  document.getElementById('todayLink').innerHTML = isToday ? '' : `Stai guardando un altro giorno · <a href="#" onclick="goToDate(todayStr()); return false;">torna a oggi</a>`;
+
+  document.getElementById('totKcal').textContent = Math.round(tot.kcal);
+  document.getElementById('remKcal').textContent = `di ${s.kcal} kcal`;
+  const pct = Math.min(100, (tot.kcal / s.kcal) * 100);
+  const ring = document.getElementById('kcalRing');
+  ring.style.strokeDashoffset = 276.5 - (276.5 * pct) / 100;
+  ring.style.stroke = tot.kcal > s.kcal ? '#ef4444' : '#8b5cf6';
+
+  document.getElementById('lblCarb').textContent = `Carboidrati (max ${s.carb}g)`;
+  document.getElementById('lblProt').textContent = `Proteine (${s.prot}g)`;
+  document.getElementById('lblFat').textContent = `Grassi (${s.fat}g)`;
+  document.getElementById('totCarb').textContent = `${r1(tot.carb)}g`;
+  document.getElementById('totProt').textContent = `${r1(tot.prot)}g`;
+  document.getElementById('totFat').textContent = `${r1(tot.fat)}g`;
+
+  const bar = (id, val, target, over, normal) => {
+    const el = document.getElementById(id);
+    el.style.width = `${Math.min(100, (val / target) * 100)}%`;
+    el.style.background = val > target * 1.1 && over ? over : normal;
+  };
+  bar('barCarb', tot.carb, s.carb, '#ef4444', 'var(--gold)');
+  if (tot.carb > s.carb) document.getElementById('barCarb').style.background = '#ef4444';
+  bar('barProt', tot.prot, s.prot, null, 'var(--blue)');
+  bar('barFat', tot.fat, s.fat, null, 'var(--pink)');
+
+  const remK = Math.round(s.kcal - tot.kcal);
+  const remC = r1(s.carb - tot.carb);
+  const remP = Math.round(s.prot - tot.prot);
+  document.getElementById('marginText').textContent =
+    `${remK >= 0 ? remK : 0} kcal • ${remC >= 0 ? remC : 0}g C • ${remP >= 0 ? remP : 0}g P`;
+  document.getElementById('eggAlert').textContent = tot.hasEggs ? '🥚 Uova già mangiate' : '';
+
+  const badge = document.getElementById('statusBadge');
+  if (tot.carb > s.carb) { badge.textContent = 'Carbo superati'; badge.className = 'badge bad'; }
+  else if (tot.kcal > s.kcal) { badge.textContent = 'Kcal superate'; badge.className = 'badge bad'; }
+  else { badge.textContent = 'Cheto OK'; badge.className = 'badge ok'; }
+}
+
+function renderLog() {
+  const list = entriesFor(curDate());
+  const box = document.getElementById('logList');
+  if (!list.length) {
+    box.innerHTML = '<div class="muted" style="text-align:center; padding:12px;">Nessun alimento registrato per questo giorno.</div>';
+    return;
+  }
+  box.innerHTML = MEALS.map(meal => {
+    const items = list.filter(e => e.meal === meal);
+    if (!items.length) return '';
+    const k = items.reduce((a, e) => a + (e.kcal || 0), 0);
+    const c = items.reduce((a, e) => a + (e.carb || 0), 0);
+    return `
+      <div class="meal-group">
+        <div class="meal-head"><span>${esc(meal)}</span><span>${Math.round(k)} kcal • C ${r1(c)}g</span></div>
+        ${items.map(e => `
+          <div class="log-item">
+            <div class="log-info">
+              <strong>${esc(e.name)} <span style="color:#c4b5fd;">${esc(e.qty)}g</span></strong>
+              <span><b>${esc(e.kcal)} kcal</b> • C ${esc(e.carb)}g • P ${esc(e.prot)}g • G ${esc(e.fat)}g</span>
+            </div>
+            <div class="log-actions">
+              <button class="icon-btn" onclick="openEditLog('${esc(e.id)}')" aria-label="Modifica">✏️</button>
+              <button class="icon-btn" onclick="deleteLog('${esc(e.id)}')" aria-label="Elimina">🗑️</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+// ================= STORICO =================
+let daysLimit = 30;
+
+function allLoggedDates() {
+  return [...new Set(S.entries.map(e => e.date))].sort((a, b) => b.localeCompare(a));
+}
+
+function renderHistory() {
+  const s = S.settings;
+  const today = todayStr();
+
+  // media 7 giorni (solo giorni con almeno una voce)
+  const last7 = [];
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(today, -i);
+    const t = totalsFor(d);
+    if (t.count) last7.push(t);
+  }
+  const avg = k => last7.length ? last7.reduce((a, t) => a + t[k], 0) / last7.length : null;
+  document.getElementById('avgDays').textContent = `${last7.length} ${last7.length === 1 ? 'giorno' : 'giorni'}`;
+  document.getElementById('avgKcal').textContent = avg('kcal') == null ? '—' : Math.round(avg('kcal'));
+  document.getElementById('avgCarb').textContent = avg('carb') == null ? '—' : r1(avg('carb')) + 'g';
+  document.getElementById('avgProt').textContent = avg('prot') == null ? '—' : Math.round(avg('prot')) + 'g';
+  document.getElementById('avgFat').textContent = avg('fat') == null ? '—' : Math.round(avg('fat')) + 'g';
+
+  // giorni consecutivi sotto la soglia carboidrati
+  let streak = 0;
+  let d = totalsFor(today).count ? today : addDays(today, -1);
+  while (true) {
+    const t = totalsFor(d);
+    if (!t.count || t.carb > s.carb) break;
+    streak++;
+    d = addDays(d, -1);
+  }
+  document.getElementById('ketoStreak').textContent = streak
+    ? `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'} di fila sotto i ${s.carb}g di carboidrati`
+    : '';
+
+  const dates = allLoggedDates();
+  document.getElementById('daysCount').textContent = dates.length;
+  const box = document.getElementById('daysList');
+  if (!dates.length) {
+    box.innerHTML = '<div class="muted" style="text-align:center; padding:10px;">Ancora nessun giorno registrato.</div>';
+  } else {
+    box.innerHTML = dates.slice(0, daysLimit).map(date => {
+      const t = totalsFor(date);
+      const ok = t.carb <= s.carb && t.kcal <= s.kcal;
+      const cls = t.carb > s.carb ? 'bad' : (ok ? 'ok' : '');
+      const label = t.carb > s.carb ? 'Carbo +' : (t.kcal > s.kcal ? 'Kcal +' : 'OK');
+      return `
+        <div class="day-row" onclick="goToDate('${date}')">
+          <div>
+            <div class="d">${esc(fmtDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</div>
+            <div class="v">${Math.round(t.kcal)} kcal • C ${r1(t.carb)}g • P ${Math.round(t.prot)}g • G ${Math.round(t.fat)}g</div>
+          </div>
+          <span class="badge ${cls}">${label}</span>
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('moreDaysBtn').style.display = dates.length > daysLimit ? '' : 'none';
+}
+
+function goToDate(date) {
+  document.getElementById('currentDate').value = date;
+  switchTab('diario');
+  renderAll();
+  window.scrollTo({ top: 0 });
+}
+
+function shiftDate(n) {
+  document.getElementById('currentDate').value = addDays(curDate(), n);
+  renderAll();
+}
+
+// ================= COACH =================
+function generateCoachOptions() {
+  const tot = totalsFor(curDate());
+  const s = S.settings;
+  const targetMeal = document.getElementById('coachMealTarget').value;
+  const pref = document.getElementById('coachPreference').value;
+
+  const remKcal = Math.max(120, s.kcal - tot.kcal);
+  const remProt = Math.max(12, s.prot - tot.prot);
+  const pScale = Math.min(1.4, Math.max(0.65, remProt / 30));
+  const oilGrams = remKcal > 420 ? 10 : (remKcal > 280 ? 5 : 0);
+
+  let options;
+  if (targetMeal === 'Spuntino') {
+    options = [
+      { title: '2 uova sode o strapazzate', items: [{ foodId: 'uova', qty: 120 }] },
+      { title: 'Cioccolatino fondente', items: [{ foodId: 'cioccolatino', qty: 10 }] },
+      { title: 'Scaglie di Grana', items: [{ foodId: 'grana', qty: 25 }] },
+      { title: 'Mandorle al naturale', items: [{ foodId: 'mandorle', qty: 20 }] },
+      { title: 'Olive', items: [{ foodId: 'olive', qty: 30 }] }
+    ];
+  } else {
+    const all = [
+      { tag: 'carne', title: 'Pollo, mozzarella e iceberg', items: [{ foodId: 'polletto', qty: Math.round(110 * pScale) }, { foodId: 'mozz_sl', qty: remKcal > 350 ? 40 : 20 }, { foodId: 'iceberg', qty: 80 }, ...(oilGrams ? [{ foodId: 'olio_evo', qty: oilGrams }] : [])] },
+      { tag: 'carne', title: 'Roast-beef con rucola e Grana', items: [{ foodId: 'roastbeef', qty: Math.round(130 * pScale) }, { foodId: 'grana', qty: remKcal > 320 ? 25 : 15 }, { foodId: 'rucola', qty: 70 }, ...(oilGrams ? [{ foodId: 'olio_evo', qty: oilGrams }] : [])] },
+      { tag: 'pesce', title: 'Salmone con valerianella e mandorle', items: [{ foodId: 'salmone', qty: Math.round(125 * pScale) }, { foodId: 'valeriana', qty: 90 }, ...(remKcal > 360 ? [{ foodId: 'mandorle', qty: 15 }] : [])] },
+      { tag: 'pesce', title: 'Tonno, mozzarella e iceberg', items: [{ foodId: 'tonno_nat', qty: Math.round(115 * pScale) }, { foodId: 'mozz_sl', qty: remKcal > 340 ? 50 : 30 }, { foodId: 'iceberg', qty: 80 }, ...(oilGrams ? [{ foodId: 'olio_evo', qty: oilGrams }] : [])] },
+      { tag: 'affettati_formaggi', title: 'Tagliere cotto, crudo, mozzarella e rucola', items: [{ foodId: 'cotto_nat', qty: 50 }, { foodId: 'crudo', qty: 20 }, { foodId: 'mozz_sl', qty: remKcal > 330 ? 80 : 50 }, { foodId: 'rucola', qty: 65 }] },
+      { tag: 'leggero', title: 'Piatto leggero: pollo, olive e iceberg', items: [{ foodId: 'polletto', qty: Math.round(95 * Math.min(1, pScale)) }, { foodId: 'olive', qty: 25 }, { foodId: 'iceberg', qty: 80 }] }
+    ];
+    options = pref === 'tutto' ? all : all.filter(t => t.tag === pref || (pref === 'leggero' && t.tag === 'pesce'));
+    if (options.length < 3) options = all;
+  }
+
+  // Calcola macro, scarta le opzioni con alimenti mancanti
+  options = options.map(opt => {
+    const lines = [];
+    let k = 0, p = 0, g = 0, c = 0, ok = true, eggs = false;
+    opt.items.forEach(it => {
+      const f = getFood(it.foodId);
+      if (!f) { ok = false; return; }
+      const m = macrosFor(f, it.qty);
+      k += m.kcal; p += m.prot; g += m.fat; c += m.carb;
+      if (f.cat === 'uova') eggs = true;
+      lines.push(`<li><b>${it.qty}g</b> ${esc(shortName(f.name))}</li>`);
+    });
+    const used = opt.items.some(i => tot.usedFoods.has(i.foodId));
+    return { ...opt, lines, k, p, g, c, ok, eggs, used };
+  }).filter(o => o.ok && !(o.eggs && tot.hasEggs));
+
+  // Prima: dentro il budget, poi proteine non ancora usate oggi
+  const remCarb = s.carb - tot.carb;
+  options.sort((a, b) => {
+    const aOver = (a.k > remKcal + 60 || a.c > remCarb) ? 1 : 0;
+    const bOver = (b.k > remKcal + 60 || b.c > remCarb) ? 1 : 0;
+    return (aOver - bOver) || ((a.used ? 1 : 0) - (b.used ? 1 : 0));
+  });
+
+  const box = document.getElementById('coachResults');
+  if (!options.length) {
+    box.innerHTML = '<div class="card muted">Nessuna proposta disponibile.</div>';
+    return;
+  }
+  box.innerHTML = options.slice(0, 4).map((o, idx) => {
+    const over = o.k > remKcal + 60 || o.c > remCarb;
+    const payload = encodeURIComponent(JSON.stringify({ meal: targetMeal, items: o.items }));
+    return `
+      <div class="coach-option" style="${over ? 'border-left-color:#ef4444;' : ''}">
+        <h4>${idx + 1}. ${esc(o.title)}</h4>
+        <ul>${o.lines.join('')}</ul>
+        <div class="coach-meta">
+          <span>~${Math.round(o.k)} kcal • C ${r1(o.c)}g • P ${r1(o.p)}g • G ${r1(o.g)}g${over ? ' • <span style="color:#fca5a5;">sfora</span>' : ''}</span>
+          <button class="btn-small" onclick="applyCoachOption('${payload}')">+ ${esc(targetMeal)}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function applyCoachOption(encoded) {
+  const data = JSON.parse(decodeURIComponent(encoded));
+  const date = curDate();
+  const list = data.items.map(it => {
+    const f = getFood(it.foodId);
+    return f ? makeEntry(date, data.meal, f, it.qty) : null;
+  }).filter(Boolean);
+  addEntries(list, `Aggiunto a ${data.meal}`);
+  switchTab('diario');
+}
+
+// ================= MISURE =================
+const M_FIELDS = [
+  ['peso', 'mPeso', 'Peso', ' kg'], ['vita', 'mVita', 'Vita', ''], ['fianchi', 'mFianchi', 'Fianchi', ''],
+  ['petto', 'mPetto', 'Petto', ''], ['coscia', 'mCoscia', 'Coscia', ''], ['ginocchio', 'mGinocchio', 'Ginocchio', ''],
+  ['braccio', 'mBraccio', 'Braccio', '']
+];
+
+function sortedMeasurements() {
+  return [...S.measurements].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function loadMeasurementIntoForm() {
+  const date = document.getElementById('mDate').value;
+  const m = S.measurements.find(x => x.date === date);
+  M_FIELDS.forEach(([key, id]) => { document.getElementById(id).value = m && m[key] != null ? m[key] : ''; });
+}
+
+async function saveMeasurement() {
+  const date = document.getElementById('mDate').value || todayStr();
+  const values = {};
+  M_FIELDS.forEach(([key, id]) => { values[key] = num(id); });
+  if (M_FIELDS.every(([key]) => values[key] == null)) { showToast('Inserisci almeno un valore.'); return; }
+
+  const existing = S.measurements.find(x => x.date === date);
+  let entry;
+  if (existing) {
+    entry = { ...existing };
+    M_FIELDS.forEach(([key]) => { if (values[key] != null) entry[key] = values[key]; });
+  } else {
+    entry = { id: uid(), date, ...values };
+  }
+  S.measurements = S.measurements.filter(x => x.id !== entry.id);
+  S.measurements.push(entry);
+  await dbPut('measurements', entry);
+  M_FIELDS.forEach(([, id]) => { document.getElementById(id).value = ''; });
+  renderMeasurements();
+  showToast(existing ? 'Misure aggiornate' : 'Misure salvate');
+}
+
+async function deleteMeasurement(id) {
+  const item = S.measurements.find(m => m.id === id);
+  if (!item) return;
+  S.measurements = S.measurements.filter(m => m.id !== id);
+  await dbDel('measurements', id);
+  renderMeasurements();
+  showToast('Misura eliminata', 'Annulla', async () => {
+    S.measurements.push(item);
+    await dbPut('measurements', item);
+    renderMeasurements();
+  });
+}
+
+function editMeasurement(id) {
+  const m = S.measurements.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('mDate').value = m.date;
+  loadMeasurementIntoForm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function fmtDiff(curr, prev, unit) {
+  if (curr == null) return '–';
+  let diff = '';
+  if (prev != null) {
+    const d = r1(curr - prev);
+    if (d !== 0) diff = ` <span class="${d < 0 ? 'diff-neg' : 'diff-pos'}">${d > 0 ? '+' : ''}${d}</span>`;
+  }
+  return `${curr}${unit}${diff}`;
+}
+
+function renderWeightChart() {
+  const pts = [...S.measurements].filter(m => m.peso != null).sort((a, b) => a.date.localeCompare(b.date)).slice(-60);
+  const box = document.getElementById('weightChart');
+  const deltaEl = document.getElementById('weightDelta');
+  if (pts.length < 2) {
+    box.innerHTML = '<div class="muted" style="text-align:center; padding:10px;">Servono almeno 2 pesate per vedere il grafico.</div>';
+    deltaEl.textContent = pts.length ? `${pts[0].peso} kg` : '—';
+    return;
+  }
+  const W = 320, H = 150, P = { l: 34, r: 10, t: 12, b: 22 };
+  const ws = pts.map(p => p.peso);
+  const min = Math.floor(Math.min(...ws) - 0.5), max = Math.ceil(Math.max(...ws) + 0.5);
+  const t0 = new Date(pts[0].date).getTime(), t1 = new Date(pts[pts.length - 1].date).getTime();
+  const x = d => P.l + ((new Date(d).getTime() - t0) / Math.max(1, t1 - t0)) * (W - P.l - P.r);
+  const y = v => P.t + (1 - (v - min) / Math.max(0.1, max - min)) * (H - P.t - P.b);
+  const line = pts.map(p => `${x(p.date).toFixed(1)},${y(p.peso).toFixed(1)}`).join(' ');
+  const grid = [min, (min + max) / 2, max].map(v => `
+    <line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#332f5c" stroke-width="1" />
+    <text x="${P.l - 5}" y="${y(v) + 3}" fill="#a5a1c9" font-size="9" text-anchor="end">${r1(v)}</text>`).join('');
+  const first = pts[0], last = pts[pts.length - 1];
+  box.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico del peso">
+      ${grid}
+      <polyline points="${line}" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+      ${pts.map(p => `<circle cx="${x(p.date)}" cy="${y(p.peso)}" r="2.8" fill="#c4b5fd" />`).join('')}
+      <text x="${P.l}" y="${H - 6}" fill="#a5a1c9" font-size="9">${esc(fmtDate(first.date, { day: 'numeric', month: 'short' }))}</text>
+      <text x="${W - P.r}" y="${H - 6}" fill="#a5a1c9" font-size="9" text-anchor="end">${esc(fmtDate(last.date, { day: 'numeric', month: 'short' }))}</text>
+    </svg>`;
+  const d = r1(last.peso - first.peso);
+  deltaEl.textContent = `${d > 0 ? '+' : ''}${d} kg`;
+  deltaEl.className = 'badge ' + (d < 0 ? 'ok' : d > 0 ? 'bad' : '');
+}
+
+function renderMeasurements() {
+  const list = sortedMeasurements();
+  document.getElementById('measureCount').textContent = list.length;
+  const box = document.getElementById('measureHistory');
+  renderWeightChart();
+  if (!list.length) {
+    box.innerHTML = '<div class="muted" style="text-align:center; padding:10px;">Nessuna misura salvata.</div>';
+    return;
+  }
+  box.innerHTML = list.map((m, idx) => {
+    // confronta ogni valore con la misura precedente che ha quel valore
+    const prevOf = key => { for (let j = idx + 1; j < list.length; j++) if (list[j][key] != null) return list[j][key]; return null; };
+    return `
+      <div class="measure-card">
+        <div class="measure-head">
+          <strong>${esc(fmtDate(m.date, { day: 'numeric', month: 'short', year: 'numeric' }))} · ${fmtDiff(m.peso, prevOf('peso'), ' kg')}</strong>
+          <div class="log-actions">
+            <button class="icon-btn" onclick="editMeasurement('${esc(m.id)}')" aria-label="Modifica">✏️</button>
+            <button class="icon-btn" onclick="deleteMeasurement('${esc(m.id)}')" aria-label="Elimina">🗑️</button>
+          </div>
+        </div>
+        <div class="measure-grid">
+          ${M_FIELDS.slice(1).map(([key, , label]) => `<div class="m-box">${label}<b>${fmtDiff(m[key], prevOf(key), '')}</b></div>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ================= ALIMENTI =================
+function openFoodModal(id) {
+  const f = id ? getFood(id) : null;
+  document.getElementById('foodModalTitle').textContent = f ? 'Modifica alimento' : 'Nuovo alimento';
+  document.getElementById('cfId').value = f ? f.id : '';
+  document.getElementById('cfName').value = f ? f.name : '';
+  document.getElementById('cfCat').value = f ? (f.cat || 'altro') : 'proteina';
+  document.getElementById('cfDefaultQty').value = f ? f.defQty : 100;
+  document.getElementById('cfKcal').value = f ? f.kcal : '';
+  document.getElementById('cfCarb').value = f ? f.carb : '';
+  document.getElementById('cfProt').value = f ? f.prot : '';
+  document.getElementById('cfFat').value = f ? f.fat : '';
+  document.getElementById('cfQuick').checked = f ? !!f.quick : true;
+  openModal('foodModal');
+}
+
+async function saveFoodForm() {
+  const name = document.getElementById('cfName').value.trim();
+  if (!name) { showToast('Inserisci il nome.'); return; }
+  const id = document.getElementById('cfId').value || ('custom_' + uid());
+  const existing = getFood(id);
+  const f = {
+    ...(existing || {}),
+    id, name,
+    cat: document.getElementById('cfCat').value,
+    defQty: num('cfDefaultQty') || 100,
+    kcal: num('cfKcal') || 0,
+    carb: num('cfCarb') || 0,
+    prot: num('cfProt') || 0,
+    fat: num('cfFat') || 0,
+    quick: document.getElementById('cfQuick').checked,
+    hidden: false
+  };
+  S.foods = S.foods.filter(x => x.id !== id);
+  S.foods.push(f);
+  await dbPut('foods', f);
+  closeModal('foodModal');
+  renderFoods();
+  document.getElementById('foodSearch').value = '';
+  renderFoodSelect();
+  document.getElementById('foodSelect').value = f.id;
+  onFoodSelectChange();
+  showToast(existing ? 'Alimento aggiornato' : 'Alimento salvato');
+}
+
+async function hideFood(id) {
+  const f = getFood(id);
+  if (!f) return;
+  const updated = { ...f, hidden: true };
+  S.foods = S.foods.map(x => x.id === id ? updated : x);
+  await dbPut('foods', updated);
+  renderFoods();
+  showToast(`${shortName(f.name)} rimosso`, 'Annulla', async () => {
+    const back = { ...updated, hidden: false };
+    S.foods = S.foods.map(x => x.id === id ? back : x);
+    await dbPut('foods', back);
+    renderFoods();
+  });
+}
+
+async function restoreDefaultFoods() {
+  const restored = DEFAULT_FOODS.map(df => ({ ...df }));
+  S.foods = S.foods.filter(f => !DEFAULT_FOODS.some(df => df.id === f.id)).concat(restored);
+  await dbPutMany('foods', restored);
+  renderFoods();
+  showToast('Alimenti predefiniti ripristinati');
+}
+
+function renderFoods() {
+  const box = document.getElementById('foodsList');
+  const foods = visibleFoods().sort((a, b) => a.name.localeCompare(b.name, 'it'));
+  box.innerHTML = foods.map(f => `
+    <div class="food-row">
+      <div>${esc(shortName(f.name))}${f.quick ? ' ⭐' : ''}
+        <small>${f.kcal} kcal • C ${f.carb} • P ${f.prot} • G ${f.fat} (per 100g)</small>
+      </div>
+      <div class="log-actions">
+        <button class="icon-btn" onclick="openFoodModal('${esc(f.id)}')" aria-label="Modifica">✏️</button>
+        <button class="icon-btn" onclick="hideFood('${esc(f.id)}')" aria-label="Rimuovi">🗑️</button>
+      </div>
+    </div>`).join('');
+  renderQuickChips();
+  renderFoodSelect();
+}
+
+// ================= IMPOSTAZIONI =================
+function fillSettingsForm() {
+  document.getElementById('cfgKcal').value = S.settings.kcal;
+  document.getElementById('cfgCarb').value = S.settings.carb;
+  document.getElementById('cfgProt').value = S.settings.prot;
+  document.getElementById('cfgFat').value = S.settings.fat;
+}
+
+async function saveSettingsForm() {
+  S.settings = {
+    kcal: num('cfgKcal') || DEFAULT_SETTINGS.kcal,
+    carb: num('cfgCarb') || DEFAULT_SETTINGS.carb,
+    prot: num('cfgProt') || DEFAULT_SETTINGS.prot,
+    fat: num('cfgFat') || DEFAULT_SETTINGS.fat
+  };
+  await kvSet('settings', S.settings);
+  renderAll();
+  showToast('Obiettivi salvati');
+}
+
+// ================= BACKUP =================
+function hasAnyData() { return S.entries.length > 0 || S.measurements.length > 0; }
+
+async function markBackup() {
+  S.lastBackup = Date.now();
+  await kvSet('lastBackup', S.lastBackup);
+  renderBackupInfo();
+}
+
+async function exportBackup() {
+  const data = {
+    app: 'ketotrack', schema: 1, exportedAt: new Date().toISOString(),
+    settings: S.settings, foods: S.foods, entries: S.entries, measurements: S.measurements
+  };
+  const json = JSON.stringify(data, null, 2);
+  const name = `ketotrack-backup-${todayStr()}.json`;
+  const file = new File([json], name, { type: 'application/json' });
+
+  // Sul telefono apre il menu di condivisione (Drive, WhatsApp, File…)
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Backup KetoTrack' });
+      await markBackup();
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  await markBackup();
+}
+
+// Accetta sia i backup di KetoTrack sia quelli di Coach Keto
+function convertImport(data) {
+  if (!data || typeof data !== 'object') throw new Error('File vuoto');
+  if (data.app === 'ketotrack') {
+    return {
+      settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
+      foods: Array.isArray(data.foods) ? data.foods : [],
+      entries: Array.isArray(data.entries) ? data.entries : [],
+      measurements: Array.isArray(data.measurements) ? data.measurements : []
+    };
+  }
+  if (data.logs || data.measurements || data.foods) {
+    const entries = [];
+    Object.entries(data.logs || {}).forEach(([date, list]) => {
+      (list || []).forEach((e, i) => entries.push({
+        ...e, id: uid(), date,
+        name: e.name || '', meal: MEALS.includes(e.meal) ? e.meal : 'Bevande / Extra',
+        qty: +e.qty || 0, kcal: +e.kcal || 0, carb: +e.carb || 0, prot: +e.prot || 0, fat: +e.fat || 0,
+        createdAt: i
+      }));
+    });
+    const measurements = (data.measurements || []).filter(m => m && m.date).map(m => ({ ...m, id: uid() }));
+    return {
+      settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
+      foods: Array.isArray(data.foods) ? data.foods.map(f => ({ ...f, cat: CATS[f.cat] ? f.cat : 'altro' })) : [],
+      entries,
+      measurements
+    };
+  }
+  throw new Error('Formato non riconosciuto');
+}
+
+async function applyImport(data, sourceLabel) {
+  let conv;
+  try { conv = convertImport(data); } catch (e) { alert('File di backup non valido: ' + e.message); return; }
+  const summary = `${new Set(conv.entries.map(e => e.date)).size} giorni di diario e ${conv.measurements.length} misure`;
+  if (hasAnyData() && !confirm(`Importare ${summary} da ${sourceLabel}?\n\nI dati attuali di KetoTrack verranno sostituiti.`)) return;
+  // aggiunge gli alimenti predefiniti mancanti
+  DEFAULT_FOODS.forEach(df => { if (!conv.foods.some(f => f.id === df.id)) conv.foods.push({ ...df }); });
+  try {
+    await dbReplaceAll(conv);
+  } catch (e) { onDbError(e); return; }
+  await loadAll();
+  fillSettingsForm();
+  renderFoods();
+  renderAll();
+  document.getElementById('importBanner').style.display = 'none';
+  showToast(`Importati ${summary}`);
+}
+
+function importBackupFile(ev) {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    let data;
+    try { data = JSON.parse(e.target.result); } catch (err) { alert('Il file non è un backup valido.'); return; }
+    applyImport(data, 'file');
+  };
+  reader.readAsText(file);
+}
+
+// Se Coach Keto è pubblicata sullo stesso sito GitHub, i suoi dati sono leggibili da qui
+function readCoachKetoLocal() {
+  try {
+    const raw = localStorage.getItem('coach_keto_v8_state');
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    const n = Object.values(d.logs || {}).reduce((a, l) => a + (l ? l.length : 0), 0) + (d.measurements || []).length;
+    return n > 0 ? d : null;
+  } catch (e) { return null; }
+}
+
+function importFromCoachKeto() {
+  const d = readCoachKetoLocal();
+  if (!d) { showToast('Nessun dato di Coach Keto trovato su questo telefono.'); return; }
+  applyImport(d, 'Coach Keto');
+}
+
+function renderBackupInfo() {
+  const el = document.getElementById('lastBackupText');
+  const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 86400000) : null;
+  el.textContent = S.lastBackup
+    ? `Ultimo backup: ${new Date(S.lastBackup).toLocaleDateString('it-IT')} (${days === 0 ? 'oggi' : days + ' giorni fa'})`
+    : 'Nessun backup fatto finora.';
+
+  const banner = document.getElementById('backupBanner');
+  if (hasAnyData() && (days == null || days >= 7)) {
+    document.getElementById('backupBannerText').textContent = days == null
+      ? 'Fai un primo backup: se disinstalli l’app i dati si perdono.'
+      : `Ultimo backup ${days} giorni fa. Ti conviene farne uno nuovo.`;
+    banner.style.display = '';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const coach = readCoachKetoLocal();
+  document.getElementById('importCoachBtn').style.display = coach ? '' : 'none';
+  document.getElementById('importBanner').style.display = coach && !hasAnyData() ? '' : 'none';
+}
+
+async function checkPersistence() {
+  const badge = document.getElementById('persistBadge');
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      let persisted = await navigator.storage.persisted();
+      if (!persisted) persisted = await navigator.storage.persist();
+      badge.textContent = persisted ? 'Protetti ✓' : 'Non garantiti';
+      badge.className = 'badge ' + (persisted ? 'ok' : '');
+    } else {
+      badge.textContent = 'Locale';
+    }
+  } catch (e) { badge.textContent = 'Locale'; }
+}
+
+// ================= NAVIGAZIONE =================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('summaryCard').style.display = (tab === 'diario' || tab === 'coach') ? '' : 'none';
+  if (tab === 'storico') renderHistory();
+  if (tab === 'misure') renderMeasurements();
+  window.scrollTo({ top: 0 });
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+function renderAll() {
+  renderSummary();
+  renderLog();
+  renderHistory();
+  renderBackupInfo();
+}
+
+function fillSelect(id, values, labels) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = values.map((v, i) => `<option value="${esc(v)}">${esc(labels ? labels[i] : v)}</option>`).join('');
+}
+
+// Se l'app resta aperta oltre la mezzanotte, passa al nuovo giorno
+let lastSeenToday = todayStr();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const t = todayStr();
+  if (t !== lastSeenToday) {
+    if (curDate() === lastSeenToday) document.getElementById('currentDate').value = t;
+    lastSeenToday = t;
+    document.getElementById('mealType').value = defaultMealForNow();
+    renderAll();
+  }
+});
+
+async function init() {
+  fillSelect('mealType', MEALS);
+  fillSelect('editLogMeal', MEALS);
+  fillSelect('cfCat', Object.keys(CATS), Object.values(CATS));
+  document.getElementById('mealType').value = defaultMealForNow();
+  document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
+
+  const dInput = document.getElementById('currentDate');
+  dInput.value = todayStr();
+  dInput.addEventListener('change', renderAll);
+  document.getElementById('mDate').value = todayStr();
+
+  try {
+    db = await openDB();
+    await loadAll();
+  } catch (e) {
+    alert('Impossibile aprire il database del telefono: ' + (e && e.message ? e.message : e) + '\nSe sei in navigazione privata, aprila in modalità normale.');
+    return;
+  }
+
+  fillSettingsForm();
+  renderFoods();
+  renderAll();
+  renderMeasurements();
+  checkPersistence();
+}
+
+// ================= AGGIORNAMENTI APP =================
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+}
+
+init();
+</script>
+</body>
+</html>
