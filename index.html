@@ -4,148 +4,290 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KetoTrack</title>
-  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="theme-color" content="#181B20" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="KetoTrack" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <style>
     :root {
-      --bg: #0b0a1a;
-      --card: #17152e;
-      --card-2: #221f3f;
-      --border: #332f5c;
-      --text: #f5f3ff;
-      --muted: #a5a1c9;
-      --accent: #8b5cf6;
-      --accent-dark: #7c3aed;
-      --green: #34d399;
-      --gold: #f59e0b;
-      --danger: #ef4444;
-      --blue: #38bdf8;
-      --pink: #f472b6;
+      /* superfici */
+      --bg: #121417;
+      --bg-2: #181B20;
+      --card: #1F242B;
+      --card-2: #262C34;
+      --border: #2C333C;
+      --border-strong: #3A424C;
+      --text: #E6E8EB;
+      --muted: #8B949E;
+      --faint: #5C6570;
+      /* funzionali */
+      --fat: #E09F3E;
+      --prot: #2EC4B6;
+      --carb: #E05A47;
+      --carb-dim: #B65446;
+      --ok: #2A9D8F;
+      --ok-ink: #0E1B1A;
+      /* alias usati dallo script (solo colore) */
+      --accent: var(--ok);
+      --accent-dark: var(--ok);
+      --green: var(--ok);
+      --gold: var(--carb-dim);
+      --blue: var(--prot);
+      --pink: var(--fat);
+      --danger: var(--carb);
+      --mono: ui-monospace, "SF Mono", "Roboto Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --radius: 10px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: calc(80px + env(safe-area-inset-bottom)); line-height: 1.4; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); }
+    body {
+      background: var(--bg); color: var(--text);
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+      line-height: 1.45; font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(42, 157, 143, 0.35); }
+
+    /* ---------- header ---------- */
     header {
-      background: linear-gradient(135deg, #2e1065 0%, #0b0a1a 100%);
+      background: var(--bg-2);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 20;
     }
     .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; }
-    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; }
-    .brand small { display: block; font-size: 0.7rem; color: #c4b5fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .date-nav { display: flex; align-items: center; gap: 4px; }
-    .date-nav button { background: var(--card-2); border: 1px solid var(--border); padding: 6px 10px; font-size: 1rem; line-height: 1; }
-    .date-nav input { width: 132px; padding: 6px 6px; font-size: 16px; }
-    .today-link { font-size: 0.7rem; color: #c4b5fd; text-align: right; margin-top: 4px; min-height: 1em; }
-    .today-link a { color: #c4b5fd; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
+    .brand > div { min-width: 0; }
+    .brand .logo { width: 32px; height: 32px; flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--card); padding: 4px; }
+    .brand h1 { white-space: nowrap; font-size: 0.98rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand small { display: block; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .date-nav { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    @media (max-width: 374px) { .date-nav input { width: 124px; font-size: 14px; padding: 6px 3px 6px 6px; } .date-nav button { padding: 6px 7px; } .brand { gap: 8px; } .brand h1 { font-size: 0.9rem; } .brand small { display: none; } }
+    .date-nav button { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 6px 10px; font-size: 1rem; line-height: 1; }
+    .date-nav input { width: 146px; padding: 6px 4px 6px 7px; font-size: 16px; font-family: var(--mono); }
+    .today-link { font-size: 0.7rem; color: var(--muted); text-align: right; margin-top: 4px; min-height: 1em; }
+    .today-link a { color: var(--prot); text-decoration: none; border-bottom: 1px dotted var(--prot); }
 
+    /* ---------- layout ---------- */
     .container { max-width: 640px; margin: 0 auto; padding: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+    .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-title > span:first-child {
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title > span:first-child::before { content: ''; width: 6px; height: 6px; border: 1px solid var(--faint); transform: rotate(45deg); flex-shrink: 0; }
     .muted { color: var(--muted); font-size: 0.8rem; }
 
-    .kcal-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    /* ---------- cruscotto ---------- */
+    .kcal-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
     .ring-wrap { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
     .ring-wrap svg { transform: rotate(-90deg); width: 108px; height: 108px; }
+    #kcalRing { transition: stroke-dashoffset 0.4s ease, stroke 0.2s; }
     .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .ring-center strong { font-size: 1.3rem; }
-    .ring-center span { font-size: 0.68rem; color: var(--muted); }
-    .macro-bars { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .m-row { font-size: 0.78rem; }
-    .m-head { display: flex; justify-content: space-between; margin-bottom: 3px; gap: 6px; }
-    .bar-bg { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; width: 0%; }
-    .summary-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 8px; }
+    .ring-center strong { font-family: var(--mono); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+    .ring-center span { font-family: var(--mono); font-size: 0.64rem; color: var(--muted); }
+    .macro-bars { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .m-row { font-size: 0.74rem; }
+    .m-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 6px; color: var(--muted); }
+    .m-head span { display: flex; align-items: center; gap: 6px; }
+    .m-head span::before { content: ''; width: 8px; height: 2px; border-radius: 1px; flex-shrink: 0; }
+    .m-row:nth-child(1) .m-head span::before { background: var(--carb); }
+    .m-row:nth-child(2) .m-head span::before { background: var(--prot); }
+    .m-row:nth-child(3) .m-head span::before { background: var(--fat); }
+    .m-head strong { font-family: var(--mono); font-weight: 600; color: var(--text); font-size: 0.82rem; }
+    .bar-bg {
+      height: 6px; background: var(--bg); border-radius: 2px; overflow: hidden;
+      /* tacche ogni 25% come uno strumento */
+      background-image: linear-gradient(90deg, transparent calc(25% - 1px), var(--border) calc(25% - 1px), var(--border) 25%, transparent 25%, transparent calc(50% - 1px), var(--border) calc(50% - 1px), var(--border) 50%, transparent 50%, transparent calc(75% - 1px), var(--border) calc(75% - 1px), var(--border) 75%, transparent 75%);
+    }
+    .bar-fill { height: 100%; border-radius: 2px; transition: width 0.35s ease; width: 0%; }
+    .summary-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 9px; }
+    #marginText { font-family: var(--mono); font-weight: 600; color: var(--text) !important; }
+    #eggAlert { color: var(--fat) !important; font-size: 0.72rem; }
 
+    /* ---------- form ---------- */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .mb8 { margin-bottom: 8px; } .mb10 { margin-bottom: 10px; }
-    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+    label { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
     input, select {
       width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
       font-size: 16px; /* 16px evita lo zoom automatico su iPhone */
+      transition: border-color 0.15s;
     }
-    input[type="checkbox"] { width: auto; }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    button { background: var(--accent-dark); color: #fff; border: none; border-radius: 9px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
-    button:active { transform: scale(0.97); }
-    .btn-secondary { background: var(--card-2); border: 1px solid var(--border); }
-    .btn-gold { background: #b45309; }
-    .btn-danger { background: #7f1d1d; }
-    .btn-small { padding: 6px 10px; font-size: 0.78rem; }
+    input[type="number"], input[type="date"] { font-family: var(--mono); }
+    input::placeholder { color: var(--faint); }
+    input[type="checkbox"] { width: auto; accent-color: var(--ok); }
+    input:focus, select:focus { outline: none; border-color: var(--ok); box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.15); }
+    select { appearance: none; -webkit-appearance: none; padding-right: 28px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5 6 8l4-3.5' fill='none' stroke='%238B949E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); }
+
+    button {
+      background: var(--ok); color: var(--ok-ink); border: 1px solid transparent; border-radius: 8px;
+      padding: 10px 14px; font-weight: 600; font-size: 0.86rem; cursor: pointer; letter-spacing: 0.01em;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-secondary:active { background: var(--card-2); }
+    .btn-gold { background: transparent; color: var(--fat); border: 1px solid rgba(224, 159, 62, 0.55); }
+    .btn-danger { background: transparent; color: var(--carb); border: 1px solid rgba(224, 90, 71, 0.5); }
+    .btn-small { padding: 6px 10px; font-size: 0.76rem; }
     .btn-block { width: 100%; }
-    .icon-btn { background: var(--card-2); border: 1px solid var(--border); padding: 6px 9px; font-size: 0.8rem; }
+
+    /* pulsanti icona: il glifo è disegnato in CSS (linea sottile) */
+    .icon-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      width: 32px; height: 32px; padding: 0; font-size: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn::before {
+      content: ''; width: 15px; height: 15px; background: currentColor;
+      -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
+    }
+    .icon-btn[aria-label="Modifica"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E"); }
+    .icon-btn[aria-label="Elimina"], .icon-btn[aria-label="Rimuovi"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E"); }
+    .icon-btn[aria-label="Elimina"]:active, .icon-btn[aria-label="Rimuovi"]:active { color: var(--carb); border-color: var(--carb); }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 0.76rem; cursor: pointer; }
-    .chip:active { border-color: var(--accent); }
-    #quickChips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    #quickChips .chip { white-space: nowrap; flex-shrink: 0; }
-    .preview { font-size: 0.78rem; color: #c4b5fd; margin: -2px 0 10px; min-height: 1.1em; }
+    .chip {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip:active { border-color: var(--ok); color: var(--ok); }
+    #quickChips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    #quickChips::-webkit-scrollbar { display: none; }
+    #quickChips .chip { white-space: nowrap; flex-shrink: 0; font-family: var(--mono); font-size: 0.72rem; }
+    .chip .ci { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+    .preview { font-family: var(--mono); font-size: 0.74rem; color: var(--prot); margin: -2px 0 10px; min-height: 1.1em; }
 
-    .meal-group { margin-bottom: 10px; }
-    .meal-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: #c4b5fd; font-weight: 700; margin: 4px 2px 6px; }
-    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; gap: 8px; }
+    /* ---------- diario ---------- */
+    .meal-group { margin-bottom: 12px; }
+    .meal-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+      margin: 4px 2px 6px; padding-bottom: 4px; border-bottom: 1px dashed var(--border);
+    }
+    .meal-head span:last-child { font-family: var(--mono); text-transform: none; letter-spacing: 0; color: var(--text); }
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; gap: 8px; }
     .log-info { min-width: 0; }
-    .log-info strong { display: block; font-size: 0.88rem; }
-    .log-info span { font-size: 0.74rem; color: var(--muted); }
+    .log-info strong { display: block; font-size: 0.88rem; font-weight: 600; }
+    .log-info strong span { font-family: var(--mono); font-weight: 500; font-size: 0.78rem; color: var(--muted) !important; }
+    .log-info > span { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .log-info > span b { color: var(--text); font-weight: 600; }
     .log-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
-    .coach-option { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 11px; margin-bottom: 9px; }
-    .coach-option h4 { font-size: 0.9rem; color: #c4b5fd; margin-bottom: 4px; }
-    .coach-option ul { margin-left: 16px; font-size: 0.82rem; margin-bottom: 6px; }
-    .coach-meta { font-size: 0.76rem; color: var(--gold); font-weight: 600; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    /* ---------- coach ---------- */
+    .coach-option { background: var(--card); border: 1px solid var(--border); border-left: 2px solid var(--ok); border-radius: var(--radius); padding: 12px; margin-bottom: 8px; }
+    .coach-option h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .coach-option ul { list-style: none; font-size: 0.82rem; margin-bottom: 8px; }
+    .coach-option li { padding: 2px 0 2px 14px; position: relative; color: var(--text); }
+    .coach-option li::before { content: ''; position: absolute; left: 2px; top: 0.75em; width: 6px; height: 1px; background: var(--faint); }
+    .coach-option li b { font-family: var(--mono); font-weight: 600; }
+    .coach-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }
 
-    .measure-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-    .measure-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; font-size: 0.85rem; }
-    .measure-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.72rem; color: var(--muted); }
-    .m-box { background: var(--card); padding: 5px 6px; border-radius: 6px; text-align: center; }
-    .m-box b { display: block; font-size: 0.82rem; color: var(--text); }
-    .diff-neg { color: var(--green); font-weight: 700; }
-    .diff-pos { color: #f87171; font-weight: 700; }
+    /* ---------- misure ---------- */
+    .measure-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .measure-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+    .measure-head strong { font-family: var(--mono); font-weight: 600; }
+    .measure-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .m-box { background: var(--card); border: 1px solid var(--border); padding: 6px; border-radius: 6px; text-align: center; }
+    .m-box b { display: block; font-family: var(--mono); font-size: 0.8rem; color: var(--text); text-transform: none; letter-spacing: 0; margin-top: 2px; }
+    .diff-neg { color: var(--ok); font-weight: 600; }
+    .diff-pos { color: var(--carb); font-weight: 600; }
 
-    .day-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; cursor: pointer; }
-    .day-row .d { font-size: 0.85rem; font-weight: 600; }
-    .day-row .v { font-size: 0.74rem; color: var(--muted); }
+    /* ---------- storico ---------- */
+    .day-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s; }
+    .day-row:active { border-color: var(--border-strong); }
+    .day-row .d { font-size: 0.84rem; font-weight: 600; text-transform: capitalize; }
+    .day-row .v { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
     .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
-    .stat b { display: block; font-size: 1rem; }
-    .stat span { font-size: 0.68rem; color: var(--muted); }
+    .stat { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 4px 7px; text-align: center; position: relative; overflow: hidden; }
+    .stat::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--faint); }
+    .stat:nth-child(2)::after { background: var(--carb); }
+    .stat:nth-child(3)::after { background: var(--prot); }
+    .stat:nth-child(4)::after { background: var(--fat); }
+    .stat b { display: block; font-family: var(--mono); font-size: 1rem; font-weight: 600; }
+    .stat span { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    #ketoStreak { font-family: var(--mono); font-size: 0.74rem; color: var(--ok); }
 
-    .badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: rgba(139, 92, 246, 0.2); color: #ddd6fe; white-space: nowrap; }
-    .badge.ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
-    .badge.bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .banner { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .banner.info { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.5); }
+    /* ---------- badge / banner ---------- */
+    .badge {
+      font-family: var(--mono); font-size: 0.66rem; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+      background: transparent; color: var(--muted); border: 1px solid var(--border-strong);
+      text-transform: none; letter-spacing: 0;
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(42, 157, 143, 0.55); background: rgba(42, 157, 143, 0.08); }
+    .badge.bad { color: var(--carb); border-color: rgba(224, 90, 71, 0.55); background: rgba(224, 90, 71, 0.08); }
+    .banner {
+      background: var(--card); border: 1px solid var(--border); border-left: 2px solid var(--fat);
+      border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; font-size: 0.78rem; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .banner b { color: var(--text); }
+    .banner.info { border-left-color: var(--prot); }
 
-    .food-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+    .food-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
     .food-row:last-child { border-bottom: none; }
-    .food-row small { color: var(--muted); display: block; font-size: 0.72rem; }
+    .food-row small { color: var(--muted); display: block; font-family: var(--mono); font-size: 0.68rem; margin-top: 1px; }
 
-    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0b0a1a; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 30; }
-    .nav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 0.66rem; padding: 4px 2px; border-radius: 8px; flex: 1; font-weight: 600; }
-    .nav-btn.active { color: #ddd6fe; background: rgba(139, 92, 246, 0.16); }
-    .nav-btn .ico { font-size: 1.15rem; margin-bottom: 2px; }
+    /* ---------- nav ---------- */
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-2); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 30; }
+    .nav-btn {
+      background: transparent; color: var(--faint); display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.62rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 7px 2px 5px; border-radius: 0; flex: 1; position: relative; border: none;
+    }
+    .nav-btn .ico { width: 22px; height: 22px; display: block; }
+    .nav-btn.active { color: var(--text); }
+    .nav-btn.active::before { content: ''; position: absolute; top: -4px; left: 30%; right: 30%; height: 2px; background: var(--ok); border-radius: 0 0 2px 2px; }
+    .nav-btn:active { transform: none; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    /* ---------- modali / toast ---------- */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 12, 14, 0.78); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; }
+    .modal { background: var(--card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .modal .btn-danger.btn-small { width: 30px; height: 30px; padding: 0; color: var(--muted); border-color: var(--border-strong); }
 
-    #toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #2e1065; border: 1px solid var(--accent); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; display: none; align-items: center; gap: 12px; z-index: 60; max-width: 92vw; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    #toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--card-2); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 10px 9px 14px; border-radius: 8px; font-size: 0.82rem; display: none; align-items: center; gap: 12px; z-index: 60; max-width: 92vw; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
     #toast.show { display: flex; }
-    #toast button { padding: 5px 10px; font-size: 0.8rem; background: var(--accent); }
+    #toast button { padding: 5px 10px; font-size: 0.76rem; background: transparent; color: var(--prot); border: 1px solid rgba(46, 196, 182, 0.5); }
     .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- stati vuoti: illustrazioni a linea ---------- */
+    #logList > .muted, #daysList > .muted, #measureHistory > .muted, #weightChart > .muted {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px 14px !important; font-size: 0.78rem;
+    }
+    #logList > .muted::before, #daysList > .muted::before, #measureHistory > .muted::before, #weightChart > .muted::before {
+      content: ''; width: 92px; height: 54px; background: center / contain no-repeat;
+    }
+    #logList > .muted::after, #daysList > .muted::after, #measureHistory > .muted::after, #weightChart > .muted::after {
+      font-family: var(--mono); font-size: 0.68rem; color: var(--faint);
+    }
+    /* piatto vuoto con linea di soglia */
+    #logList > .muted::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 54' fill='none' stroke='%235C6570' stroke-width='1.5' stroke-linecap='round'%3E%3Cellipse cx='46' cy='32' rx='30' ry='9'/%3E%3Cellipse cx='46' cy='31' rx='18' ry='4.5'/%3E%3Cpath d='M6 14h80' stroke='%232A9D8F' stroke-dasharray='3 4'/%3E%3C/svg%3E"); }
+    #logList > .muted::after { content: 'Bilancio perfetto: zero su tutto.'; }
+    /* calendario */
+    #daysList > .muted::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 54' fill='none' stroke='%235C6570' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='26' y='8' width='40' height='38' rx='3'/%3E%3Cpath d='M26 18h40M36 4v8M56 4v8'/%3E%3Cpath d='M34 30l5 5 9-10' stroke='%232A9D8F'/%3E%3C/svg%3E"); }
+    #daysList > .muted::after { content: 'Lo storico parte dal primo inserimento.'; }
+    /* metro */
+    #measureHistory > .muted::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 54' fill='none' stroke='%235C6570' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='10' y='18' width='72' height='18' rx='2'/%3E%3Cpath d='M18 18v6M26 18v9M34 18v6M42 18v9M50 18v6M58 18v9M66 18v6M74 18v9'/%3E%3C/svg%3E"); }
+    #measureHistory > .muted::after { content: 'Il metro è pronto. Senza fretta.'; }
+    /* curva che sale e si stabilizza */
+    #weightChart > .muted::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 54' fill='none' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M8 46h76M8 8v38' stroke='%233A424C'/%3E%3Cpath d='M12 40c14 0 18-24 32-24h36' stroke='%235C6570' stroke-dasharray='3 4'/%3E%3Ccircle cx='12' cy='40' r='2.5' fill='%232A9D8F' stroke='none'/%3E%3C/svg%3E"); }
+    #weightChart > .muted::after { content: 'Un punto è un punto. Due sono una tendenza.'; }
   </style>
 </head>
 <body>
@@ -153,7 +295,7 @@
 <header>
   <div class="head-row">
     <div class="brand">
-      <img src="icon-192.png" alt="" />
+      <svg class="logo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18.5h18" stroke="#3A424C" stroke-width="1.2" stroke-linecap="round"/><path d="M3 7.5h18" stroke="#E05A47" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="1.5 2"/><path d="M3.5 17c4 0 5-7.5 9-7.5H20.5" stroke="#2A9D8F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div>
         <h1>KetoTrack</h1>
         <small id="headTargets">—</small>
@@ -188,8 +330,8 @@
     <div class="kcal-hero">
       <div class="ring-wrap">
         <svg viewBox="0 0 108 108">
-          <circle cx="54" cy="54" r="44" stroke="#0b0a1a" stroke-width="11" fill="none" />
-          <circle id="kcalRing" cx="54" cy="54" r="44" stroke="#8b5cf6" stroke-width="11" fill="none" stroke-dasharray="276.5" stroke-dashoffset="276.5" stroke-linecap="round" />
+          <circle cx="54" cy="54" r="44" stroke="#2C333C" stroke-width="7" fill="none" />
+          <circle id="kcalRing" cx="54" cy="54" r="44" stroke="#2A9D8F" stroke-width="7" fill="none" stroke-dasharray="276.5" stroke-dashoffset="276.5" stroke-linecap="round" />
         </svg>
         <div class="ring-center">
           <strong id="totKcal">0</strong>
@@ -213,7 +355,7 @@
     </div>
     <div class="summary-foot">
       <span>Restano: <strong id="marginText" style="color:#fff;">—</strong></span>
-      <span id="eggAlert" style="color:#fbbf24;"></span>
+      <span id="eggAlert"></span>
     </div>
   </div>
 
@@ -255,11 +397,11 @@
       <div style="border-top:1px solid var(--border); padding-top:10px;">
         <div class="muted" style="margin-bottom:6px;">Combo rapide (poi puoi modificare ogni voce):</div>
         <div class="chips" style="margin-bottom:0;">
-          <span class="chip" onclick="addPresetCombo('colazione_uova')">🍳 Colazione 2 uova</span>
-          <span class="chip" onclick="addPresetCombo('pranzo_affettati_mozz')">🥗 Pranzo affettati + mozzarella</span>
-          <span class="chip" onclick="addPresetCombo('cena_pollo_mozz_iceberg')">🍗 Cena pollo + mozzarella</span>
-          <span class="chip" onclick="addPresetCombo('vino_1')">🍷 1 calice di vino</span>
-          <span class="chip" onclick="addPresetCombo('vodka_zero')">🍸 Vodka tonica zero</span>
+          <span class="chip" onclick="addPresetCombo('colazione_uova')"><svg class="ci" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5c2.5 0 4.5 4 4.5 6.5a4.5 4.5 0 0 1-9 0C3.5 6.5 5.5 2.5 8 2.5z"/></svg>Colazione 2 uova</span>
+          <span class="chip" onclick="addPresetCombo('pranzo_affettati_mozz')"><svg class="ci" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/></svg>Pranzo affettati + mozzarella</span>
+          <span class="chip" onclick="addPresetCombo('cena_pollo_mozz_iceberg')"><svg class="ci" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/></svg>Cena pollo + mozzarella</span>
+          <span class="chip" onclick="addPresetCombo('vino_1')"><svg class="ci" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h6c0 4-1.3 6-3 6s-3-2-3-6zM8 8.5v5M5.5 13.5h5"/></svg>1 calice di vino</span>
+          <span class="chip" onclick="addPresetCombo('vodka_zero')"><svg class="ci" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h10L8 9zM8 9v4.5M5.5 13.5h5"/></svg>Vodka tonica zero</span>
         </div>
       </div>
     </div>
@@ -371,7 +513,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>💾 Dati e backup</span><span class="badge" id="persistBadge">…</span></div>
+      <div class="card-title"><span>Dati e backup</span><span class="badge" id="persistBadge">…</span></div>
       <p class="muted mb10" id="storageInfo">I dati sono salvati in un database sul telefono e restano anche quando l'app si aggiorna.</p>
       <p class="muted mb10" id="lastBackupText"></p>
       <div class="grid-2 mb8">
@@ -451,16 +593,16 @@
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn" style="display:none;"></button></div>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="diario" onclick="switchTab('diario')"><span class="ico">🍽️</span>Diario</button>
-  <button class="nav-btn" data-tab="storico" onclick="switchTab('storico')"><span class="ico">📅</span>Storico</button>
-  <button class="nav-btn" data-tab="coach" onclick="switchTab('coach')"><span class="ico">🌿</span>Coach</button>
-  <button class="nav-btn" data-tab="misure" onclick="switchTab('misure')"><span class="ico">📏</span>Misure</button>
-  <button class="nav-btn" data-tab="altro" onclick="switchTab('altro')"><span class="ico">⚙️</span>Altro</button>
+  <button class="nav-btn active" data-tab="diario" onclick="switchTab('diario')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Diario</button>
+  <button class="nav-btn" data-tab="storico" onclick="switchTab('storico')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6M11 20V9M15 20v-8M19 20V6"/></svg>Storico</button>
+  <button class="nav-btn" data-tab="coach" onclick="switchTab('coach')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Coach</button>
+  <button class="nav-btn" data-tab="misure" onclick="switchTab('misure')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="M7 12l2 2M10 9l1.5 1.5M13 6l2 2"/></svg>Misure</button>
+  <button class="nav-btn" data-tab="altro" onclick="switchTab('altro')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Altro</button>
 </nav>
 
 <script>
 // ⚠️ Ad ogni aggiornamento cambia questo numero E quello in sw.js
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const MEALS = ['Colazione', 'Pranzo', 'Spuntino', 'Cena', 'Bevande / Extra'];
 const CATS = {
@@ -850,7 +992,7 @@ function renderSummary() {
   const pct = Math.min(100, (tot.kcal / s.kcal) * 100);
   const ring = document.getElementById('kcalRing');
   ring.style.strokeDashoffset = 276.5 - (276.5 * pct) / 100;
-  ring.style.stroke = tot.kcal > s.kcal ? '#ef4444' : '#8b5cf6';
+  ring.style.stroke = tot.kcal > s.kcal ? '#E05A47' : '#2A9D8F';
 
   document.getElementById('lblCarb').textContent = `Carboidrati (max ${s.carb}g)`;
   document.getElementById('lblProt').textContent = `Proteine (${s.prot}g)`;
@@ -864,8 +1006,8 @@ function renderSummary() {
     el.style.width = `${Math.min(100, (val / target) * 100)}%`;
     el.style.background = val > target * 1.1 && over ? over : normal;
   };
-  bar('barCarb', tot.carb, s.carb, '#ef4444', 'var(--gold)');
-  if (tot.carb > s.carb) document.getElementById('barCarb').style.background = '#ef4444';
+  bar('barCarb', tot.carb, s.carb, '#E05A47', 'var(--gold)');
+  if (tot.carb > s.carb) document.getElementById('barCarb').style.background = '#E05A47';
   bar('barProt', tot.prot, s.prot, null, 'var(--blue)');
   bar('barFat', tot.fat, s.fat, null, 'var(--pink)');
 
@@ -874,7 +1016,7 @@ function renderSummary() {
   const remP = Math.round(s.prot - tot.prot);
   document.getElementById('marginText').textContent =
     `${remK >= 0 ? remK : 0} kcal • ${remC >= 0 ? remC : 0}g C • ${remP >= 0 ? remP : 0}g P`;
-  document.getElementById('eggAlert').textContent = tot.hasEggs ? '🥚 Uova già mangiate' : '';
+  document.getElementById('eggAlert').textContent = tot.hasEggs ? 'Uova già mangiate oggi' : '';
 
   const badge = document.getElementById('statusBadge');
   if (tot.carb > s.carb) { badge.textContent = 'Carbo superati'; badge.className = 'badge bad'; }
@@ -900,7 +1042,7 @@ function renderLog() {
         ${items.map(e => `
           <div class="log-item">
             <div class="log-info">
-              <strong>${esc(e.name)} <span style="color:#c4b5fd;">${esc(e.qty)}g</span></strong>
+              <strong>${esc(e.name)} <span style="color:#8B949E;">${esc(e.qty)}g</span></strong>
               <span><b>${esc(e.kcal)} kcal</b> • C ${esc(e.carb)}g • P ${esc(e.prot)}g • G ${esc(e.fat)}g</span>
             </div>
             <div class="log-actions">
@@ -947,7 +1089,7 @@ function renderHistory() {
     d = addDays(d, -1);
   }
   document.getElementById('ketoStreak').textContent = streak
-    ? `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'} di fila sotto i ${s.carb}g di carboidrati`
+    ? `${streak} ${streak === 1 ? 'giorno' : 'giorni'} di fila sotto i ${s.carb}g di carboidrati`
     : '';
 
   const dates = allLoggedDates();
@@ -1053,11 +1195,11 @@ function generateCoachOptions() {
     const over = o.k > remKcal + 60 || o.c > remCarb;
     const payload = encodeURIComponent(JSON.stringify({ meal: targetMeal, items: o.items }));
     return `
-      <div class="coach-option" style="${over ? 'border-left-color:#ef4444;' : ''}">
+      <div class="coach-option" style="${over ? 'border-left-color:#E05A47;' : ''}">
         <h4>${idx + 1}. ${esc(o.title)}</h4>
         <ul>${o.lines.join('')}</ul>
         <div class="coach-meta">
-          <span>~${Math.round(o.k)} kcal • C ${r1(o.c)}g • P ${r1(o.p)}g • G ${r1(o.g)}g${over ? ' • <span style="color:#fca5a5;">sfora</span>' : ''}</span>
+          <span>~${Math.round(o.k)} kcal • C ${r1(o.c)}g • P ${r1(o.p)}g • G ${r1(o.g)}g${over ? ' • <span style="color:#E05A47;">sfora</span>' : ''}</span>
           <button class="btn-small" onclick="applyCoachOption('${payload}')">+ ${esc(targetMeal)}</button>
         </div>
       </div>`;
@@ -1162,16 +1304,16 @@ function renderWeightChart() {
   const y = v => P.t + (1 - (v - min) / Math.max(0.1, max - min)) * (H - P.t - P.b);
   const line = pts.map(p => `${x(p.date).toFixed(1)},${y(p.peso).toFixed(1)}`).join(' ');
   const grid = [min, (min + max) / 2, max].map(v => `
-    <line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#332f5c" stroke-width="1" />
-    <text x="${P.l - 5}" y="${y(v) + 3}" fill="#a5a1c9" font-size="9" text-anchor="end">${r1(v)}</text>`).join('');
+    <line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2C333C" stroke-width="1" />
+    <text x="${P.l - 5}" y="${y(v) + 3}" fill="#8B949E" font-size="9" text-anchor="end">${r1(v)}</text>`).join('');
   const first = pts[0], last = pts[pts.length - 1];
   box.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico del peso">
       ${grid}
-      <polyline points="${line}" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
-      ${pts.map(p => `<circle cx="${x(p.date)}" cy="${y(p.peso)}" r="2.8" fill="#c4b5fd" />`).join('')}
-      <text x="${P.l}" y="${H - 6}" fill="#a5a1c9" font-size="9">${esc(fmtDate(first.date, { day: 'numeric', month: 'short' }))}</text>
-      <text x="${W - P.r}" y="${H - 6}" fill="#a5a1c9" font-size="9" text-anchor="end">${esc(fmtDate(last.date, { day: 'numeric', month: 'short' }))}</text>
+      <polyline points="${line}" fill="none" stroke="#2A9D8F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+      ${pts.map(p => `<circle cx="${x(p.date)}" cy="${y(p.peso)}" r="2.8" fill="#2A9D8F" />`).join('')}
+      <text x="${P.l}" y="${H - 6}" fill="#8B949E" font-size="9">${esc(fmtDate(first.date, { day: 'numeric', month: 'short' }))}</text>
+      <text x="${W - P.r}" y="${H - 6}" fill="#8B949E" font-size="9" text-anchor="end">${esc(fmtDate(last.date, { day: 'numeric', month: 'short' }))}</text>
     </svg>`;
   const d = r1(last.peso - first.peso);
   deltaEl.textContent = `${d > 0 ? '+' : ''}${d} kg`;
