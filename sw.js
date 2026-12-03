@@ -1,5 +1,5 @@
 // ⚠️ Ad ogni aggiornamento cambia questo numero E APP_VERSION in index.html
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const PREFIX = 'ketotrack-';
 const CACHE_NAME = PREFIX + VERSION;
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
