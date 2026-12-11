@@ -4,6 +4,7 @@
 // Campi: id, name, sec (sezione), kcal, carb, prot, fat, defQty (porzione tipica in g/ml)
 
 const SECTIONS = {
+  ricette: 'Le mie ricette',
   carne: 'Carne',
   salumi: 'Salumi e affettati',
   pesce: 'Pesce',
