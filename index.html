@@ -312,6 +312,102 @@
     .ticker-sep { width: 5px; height: 5px; margin: 0 10px; border: 1px solid var(--faint); transform: rotate(45deg); flex-shrink: 0; }
     @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @keyframes tickerBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    /* ---------- pulsante catalogo nel diario ---------- */
+    .catalog-open {
+      width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border-strong);
+      padding: 12px; margin-bottom: 10px; border-radius: 8px;
+    }
+    .catalog-open:active { border-color: var(--ok); }
+    .catalog-open svg { width: 20px; height: 20px; color: var(--ok); flex-shrink: 0; }
+    .catalog-open b { display: block; font-size: 0.92rem; font-weight: 600; }
+    .catalog-open small { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+    .catalog-open .arrow { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+
+    /* ---------- pagina catalogo ---------- */
+    .catalog-page { position: fixed; inset: 0; z-index: 45; background: var(--bg); display: none; flex-direction: column; }
+    .catalog-page.open { display: flex; }
+    .cat-top { background: var(--bg-2); border-bottom: 1px solid var(--border); padding: calc(10px + env(safe-area-inset-top)) 12px 10px; flex-shrink: 0; }
+    .cat-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .cat-bar h2 { font-size: 1rem; font-weight: 700; flex: 1; }
+    .cat-bar h2 small { display: block; font-family: var(--mono); font-size: 0.66rem; font-weight: 400; color: var(--muted); }
+    .cat-back { background: transparent; border: 1px solid var(--border-strong); color: var(--text); padding: 6px 10px; font-size: 0.85rem; }
+    .cat-search { position: relative; }
+    .cat-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+    .cat-search input { padding-left: 34px; }
+    .cat-index { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
+    .cat-index::-webkit-scrollbar { display: none; }
+    .cat-index button { flex-shrink: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 5px 9px; font-size: 0.7rem; font-weight: 500; border-radius: 6px; white-space: nowrap; }
+    .cat-index button:active { color: var(--text); border-color: var(--ok); }
+    .cat-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px calc(24px + env(safe-area-inset-bottom)); }
+    .cat-sec { margin-bottom: 14px; scroll-margin-top: 8px; }
+    .cat-body::after { content: ''; display: block; height: 55vh; }
+    .cat-sec-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+      padding: 4px 2px 6px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .cat-sec-head span:last-child { font-family: var(--mono); letter-spacing: 0; text-transform: none; color: var(--faint); }
+    .cat-sec.top .cat-sec-head { color: var(--ok); }
+    .cat-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.66rem; color: var(--muted); margin: 0 2px 12px; font-family: var(--mono); }
+    .cat-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .food-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 9px 10px; margin-bottom: 5px; font-weight: 400;
+    }
+    .food-item:active { border-color: var(--ok); transform: none; }
+    .food-item .lvl { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .lvl-low { background: var(--ok); }
+    .lvl-mid { background: var(--muted); }
+    .lvl-high { background: var(--carb); }
+    .food-item .fi-main { flex: 1; min-width: 0; }
+    .food-item .fi-name { display: block; font-size: 0.86rem; font-weight: 600; line-height: 1.25; }
+    .food-item .fi-sub { display: block; font-family: var(--mono); font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+    .food-item .fi-vals { text-align: right; flex-shrink: 0; font-family: var(--mono); }
+    .food-item .fi-vals b { display: block; font-size: 0.86rem; font-weight: 600; }
+    .food-item .fi-vals span { font-size: 0.64rem; color: var(--muted); white-space: nowrap; }
+    .food-item .fi-vals .c { color: var(--carb); }
+    .food-item .fi-vals .p { color: var(--prot); }
+    .food-item .fi-vals .g { color: var(--fat); }
+    .cat-empty { text-align: center; padding: 24px 10px; color: var(--muted); font-size: 0.82rem; }
+    .cat-empty button { margin-top: 10px; }
+
+    /* ---------- scheda quantità ---------- */
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 48; background: rgba(10, 12, 14, 0.7); display: none; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--border-strong); border-bottom: none;
+      border-radius: 14px 14px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 -12px 40px rgba(0,0,0,0.45); animation: sheetUp 0.18s ease-out;
+    }
+    @keyframes sheetUp { from { transform: translateY(30px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+    .sheet-grip { width: 36px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 12px; }
+    .sheet-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 4px; }
+    .sheet-head h3 { font-size: 1.02rem; font-weight: 700; line-height: 1.25; }
+    .sheet-sec { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 2px; }
+    .sheet-per100 { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-bottom: 12px; }
+    .qty-row { display: flex; align-items: stretch; gap: 6px; margin-bottom: 8px; }
+    .qty-row button { width: 48px; flex-shrink: 0; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); font-size: 1.2rem; padding: 0; }
+    .qty-row .qty-box { flex: 1; position: relative; }
+    .qty-row input { text-align: center; font-size: 1.3rem; font-weight: 600; padding: 10px 34px 10px 10px; }
+    .qty-row .unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 0.8rem; color: var(--muted); pointer-events: none; }
+    .portion-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .portion-chips .chip { font-family: var(--mono); font-size: 0.72rem; }
+    .sheet-macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .sheet-macros div { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; text-align: center; padding: 7px 2px; position: relative; overflow: hidden; }
+    .sheet-macros div::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--faint); }
+    .sheet-macros div:nth-child(2)::after { background: var(--carb); }
+    .sheet-macros div:nth-child(3)::after { background: var(--prot); }
+    .sheet-macros div:nth-child(4)::after { background: var(--fat); }
+    .sheet-macros b { display: block; font-family: var(--mono); font-size: 0.98rem; font-weight: 600; }
+    .sheet-macros span { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .sheet-after { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 12px; }
+    .sheet-after b { color: var(--text); font-weight: 600; }
+    .sheet-after .over { color: var(--carb); }
+    .sheet-actions { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; margin-top: 4px; }
+    .sheet-actions .btn-secondary { padding: 10px 12px; }
+    .star-on { color: var(--fat) !important; border-color: rgba(224, 159, 62, 0.6) !important; }
   </style>
 </head>
 <body>
@@ -393,30 +489,15 @@
 
       <div class="chips" id="quickChips"></div>
 
-      <div class="mb8">
-        <label>Cerca</label>
-        <input type="search" id="foodSearch" placeholder="es. pollo, mozzarella…" oninput="renderFoodSelect()" />
+      <button class="catalog-open" onclick="openCatalog()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <span><b>Cerca alimento</b><small id="catalogCount">catalogo keto</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <div class="mb10">
+        <label>Pasto</label>
+        <select id="mealType"></select>
       </div>
-      <div class="grid-2 mb8">
-        <div>
-          <label>Alimento</label>
-          <select id="foodSelect" onchange="onFoodSelectChange()"></select>
-        </div>
-        <div>
-          <label>Pasto</label>
-          <select id="mealType"></select>
-        </div>
-      </div>
-      <div class="grid-2 mb8">
-        <div>
-          <label>Quantità (g / ml)</label>
-          <input type="number" id="foodQty" value="100" min="1" step="1" inputmode="decimal" oninput="updatePreview()" />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="btn-block" onclick="addLogEntry()">+ Aggiungi</button>
-        </div>
-      </div>
-      <div class="preview" id="addPreview"></div>
 
       <div style="border-top:1px solid var(--border); padding-top:10px;">
         <div class="muted" style="margin-bottom:6px;">Combo rapide (poi puoi modificare ogni voce):</div>
@@ -616,6 +697,53 @@
 
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn" style="display:none;"></button></div>
 
+<!-- PAGINA CATALOGO ALIMENTI -->
+<div class="catalog-page" id="catalogPage">
+  <div class="cat-top">
+    <div class="cat-bar">
+      <button class="cat-back" onclick="closeCatalog()">‹ Diario</button>
+      <h2>Alimenti<small id="catalogSubtitle"></small></h2>
+      <button class="btn-secondary btn-small" onclick="openFoodModal()">+ Nuovo</button>
+    </div>
+    <div class="cat-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input type="search" id="catalogSearch" placeholder="Cerca tra tutti gli alimenti…" oninput="renderCatalog()" autocomplete="off" />
+    </div>
+    <div class="cat-index" id="catalogIndex"></div>
+  </div>
+  <div class="cat-body" id="catalogBody"></div>
+</div>
+
+<!-- SCHEDA QUANTITÀ -->
+<div class="sheet-backdrop" id="addSheet">
+  <div class="sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-sec" id="sheetSec"></div>
+    <div class="sheet-head"><h3 id="sheetName"></h3><button class="btn-danger btn-small" style="width:30px;height:30px;padding:0;color:var(--muted);border-color:var(--border-strong);" onclick="closeSheet()">✕</button></div>
+    <div class="sheet-per100" id="sheetPer100"></div>
+    <label>Quantità</label>
+    <div class="qty-row">
+      <button onclick="stepSheetQty(-1)" aria-label="Meno">−</button>
+      <div class="qty-box"><input type="number" id="sheetQty" inputmode="decimal" min="1" oninput="updateSheet()" /><span class="unit" id="sheetUnit">g</span></div>
+      <button onclick="stepSheetQty(1)" aria-label="Più">+</button>
+    </div>
+    <div class="portion-chips" id="sheetPortions"></div>
+    <div class="sheet-macros">
+      <div><b id="shKcal">0</b><span>kcal</span></div>
+      <div><b id="shCarb">0</b><span>Carb</span></div>
+      <div><b id="shProt">0</b><span>Prot</span></div>
+      <div><b id="shFat">0</b><span>Grassi</span></div>
+    </div>
+    <div class="sheet-after" id="sheetAfter"></div>
+    <div class="mb10"><label>Pasto</label><select id="sheetMeal"></select></div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="sheetStar" onclick="toggleFavorite()" aria-label="Preferito">☆</button>
+      <button class="btn-secondary" onclick="editFromSheet()">Valori</button>
+      <button onclick="addFromSheet()" id="sheetAddBtn">Aggiungi</button>
+    </div>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <div class="ticker" id="ticker" onclick="this.classList.toggle('paused')" title="Tocca per fermare">
     <div class="ticker-label">NO</div>
@@ -628,9 +756,10 @@
   <button class="nav-btn" data-tab="altro" onclick="switchTab('altro')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Altro</button>
 </nav>
 
+<script src="alimenti.js"></script>
 <script>
 // ⚠️ Ad ogni aggiornamento cambia questo numero E quello in sw.js
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 const MEALS = ['Colazione', 'Pranzo', 'Spuntino', 'Cena', 'Bevande / Extra'];
 const CATS = {
@@ -752,6 +881,7 @@ async function loadAll() {
     foods.push(...missing);
   }
   S.foods = foods;
+  rebuildFoodIndex();
 }
 
 // ================= UTILITY =================
@@ -777,7 +907,32 @@ function fmtDate(dateStr, opts = { weekday: 'short', day: 'numeric', month: 'sho
 function curDate() { return document.getElementById('currentDate').value || todayStr(); }
 function shortName(name) { return String(name).split('(')[0].trim(); }
 function r1(n) { return Math.round(n * 10) / 10; }
-function getFood(id) { return S.foods.find(f => f.id === id) || null; }
+// Alimenti = catalogo integrato (alimenti.js) + quelli salvati nel database (personali o modificati)
+const CAT_TO_SEC = { proteina: 'carne', latticini: 'formaggi', uova: 'uova', verdura: 'verdura', grassi: 'grassi', bevanda: 'bevanda', altro: 'altro' };
+const HAS_CATALOG = typeof CATALOG !== 'undefined';
+const SEC_LABELS = typeof SECTIONS !== 'undefined' ? SECTIONS : { altro: 'Altro' };
+let FOOD_INDEX = new Map();
+function secOf(f) {
+  if (f.sec && SEC_LABELS[f.sec]) return f.sec;
+  if (typeof BASE_FOOD_SEC !== 'undefined' && BASE_FOOD_SEC[f.id]) return BASE_FOOD_SEC[f.id];
+  if (SEC_LABELS[f.cat]) return f.cat;
+  return CAT_TO_SEC[f.cat] || 'altro';
+}
+function rebuildFoodIndex() {
+  const m = new Map();
+  if (HAS_CATALOG) CATALOG.forEach(c => m.set(c.id, { ...c, cat: c.sec, builtin: true }));
+  S.foods.forEach(f => m.set(f.id, { ...(m.get(f.id) || {}), ...f }));
+  FOOD_INDEX = m;
+}
+function getFood(id) { return FOOD_INDEX.get(id) || null; }
+function allFoods() { return [...FOOD_INDEX.values()]; }
+function storableFood(f) { const { builtin, ...rest } = f; return rest; }
+async function upsertFood(f) {
+  const clean = storableFood(f);
+  S.foods = S.foods.filter(x => x.id !== clean.id).concat(clean);
+  rebuildFoodIndex();
+  await dbPut('foods', clean);
+}
 function num(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
 
 function macrosFor(food, qty) {
@@ -841,14 +996,6 @@ async function addEntries(list, msg) {
     await idbWrite('entries', s => ids.forEach(id => s.delete(id))).catch(onDbError);
     renderAll();
   });
-}
-
-function addLogEntry() {
-  const food = getFood(document.getElementById('foodSelect').value);
-  const qty = num('foodQty') || 0;
-  if (!food || qty <= 0) return;
-  const meal = document.getElementById('mealType').value;
-  addEntries([makeEntry(curDate(), meal, food, qty)], `${shortName(food.name)} aggiunto a ${meal}`);
 }
 
 const COMBOS = {
@@ -938,37 +1085,9 @@ async function saveEditedLog() {
 }
 
 // ================= SELEZIONE ALIMENTI =================
-function visibleFoods() { return S.foods.filter(f => !f.hidden); }
+function visibleFoods() { return allFoods().filter(f => !f.hidden); }
 
 function normalizeText(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-
-function renderFoodSelect() {
-  const sel = document.getElementById('foodSelect');
-  const prev = sel.value;
-  const q = normalizeText(document.getElementById('foodSearch').value.trim());
-  const foods = visibleFoods().filter(f => !q || normalizeText(f.name).includes(q));
-  sel.innerHTML = '';
-  Object.keys(CATS).forEach(cat => {
-    const list = foods.filter(f => (f.cat || 'altro') === cat).sort((a, b) => a.name.localeCompare(b.name, 'it'));
-    if (!list.length) return;
-    const g = document.createElement('optgroup');
-    g.label = CATS[cat];
-    list.forEach(f => {
-      const o = document.createElement('option');
-      o.value = f.id;
-      o.textContent = `${shortName(f.name)} · ${f.kcal} kcal`;
-      g.appendChild(o);
-    });
-    sel.appendChild(g);
-  });
-  if (!foods.length) {
-    const o = document.createElement('option');
-    o.value = ''; o.textContent = 'Nessun risultato';
-    sel.appendChild(o);
-  }
-  if (foods.some(f => f.id === prev)) sel.value = prev;
-  onFoodSelectChange(foods.some(f => f.id === prev));
-}
 
 function renderQuickChips() {
   const chips = document.getElementById('quickChips');
@@ -976,31 +1095,202 @@ function renderQuickChips() {
   visibleFoods().filter(f => f.quick).forEach(f => {
     const c = document.createElement('span');
     c.className = 'chip';
-    c.textContent = `${shortName(f.name)} ${f.defQty}g`;
-    c.onclick = () => {
-      document.getElementById('foodSearch').value = '';
-      renderFoodSelect();
-      document.getElementById('foodSelect').value = f.id;
-      document.getElementById('foodQty').value = f.defQty;
-      updatePreview();
-    };
+    c.textContent = `${shortName(f.name)} ${f.defQty}${secOf(f) === 'bevanda' ? 'ml' : 'g'}`;
+    c.onclick = () => openSheet(f.id);
     chips.appendChild(c);
   });
+  const cc = document.getElementById('catalogCount');
+  if (cc) cc.textContent = `${visibleFoods().length} alimenti keto, divisi per sezione`;
 }
 
-function onFoodSelectChange(keepQty) {
-  const f = getFood(document.getElementById('foodSelect').value);
-  if (f && keepQty !== true) document.getElementById('foodQty').value = f.defQty || 100;
-  updatePreview();
+// ---------- pagina catalogo ----------
+function carbLevel(c) { return c <= 3 ? 'low' : (c <= 8 ? 'mid' : 'high'); }
+
+function mostUsedFoods(limit = 10) {
+  const since = addDays(todayStr(), -90);
+  const count = new Map();
+  S.entries.forEach(e => { if (e.date >= since && e.foodId) count.set(e.foodId, (count.get(e.foodId) || 0) + 1); });
+  return [...count.entries()]
+    .map(([id, n]) => ({ f: getFood(id), n }))
+    .filter(x => x.f && !x.f.hidden)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, limit);
 }
 
-function updatePreview() {
-  const f = getFood(document.getElementById('foodSelect').value);
-  const qty = num('foodQty') || 0;
-  const el = document.getElementById('addPreview');
-  if (!f || qty <= 0) { el.textContent = ''; return; }
+function foodItemHtml(f, sub) {
+  const unit = secOf(f) === 'bevanda' ? 'ml' : 'g';
+  return `
+    <button class="food-item" onclick="openSheet('${esc(f.id)}')">
+      <span class="lvl lvl-${carbLevel(f.carb)}"></span>
+      <span class="fi-main">
+        <span class="fi-name">${esc(f.name)}${f.quick ? ' <span style="color:var(--fat);">★</span>' : ''}</span>
+        <span class="fi-sub">${sub ? esc(sub) : `porzione ${f.defQty || 100}${unit}`}</span>
+      </span>
+      <span class="fi-vals">
+        <b>${Math.round(f.kcal)}</b>
+        <span><span class="c">C ${f.carb}</span> · <span class="p">P ${f.prot}</span> · <span class="g">G ${f.fat}</span></span>
+      </span>
+    </button>`;
+}
+
+function sortFoods(list) { return list.sort((a, b) => a.name.localeCompare(b.name, 'it')); }
+
+function renderCatalog() {
+  const body = document.getElementById('catalogBody');
+  const index = document.getElementById('catalogIndex');
+  const q = normalizeText(document.getElementById('catalogSearch').value.trim());
+  const foods = visibleFoods();
+  document.getElementById('catalogSubtitle').textContent = `${foods.length} alimenti • valori per 100 g`;
+
+  const legend = `<div class="cat-legend"><span><i class="lvl-low"></i>carbo ≤ 3g</span><span><i class="lvl-mid"></i>3–8g</span><span><i class="lvl-high"></i>oltre 8g: con moderazione</span></div>`;
+
+  if (q) {
+    const words = q.split(/\s+/);
+    const res = sortFoods(foods.filter(f => { const n = normalizeText(f.name + ' ' + (SEC_LABELS[secOf(f)] || '')); return words.every(w => n.includes(w)); }));
+    index.style.display = 'none';
+    body.innerHTML = res.length
+      ? `<div class="cat-sec"><div class="cat-sec-head"><span>Risultati</span><span>${res.length}</span></div>${res.map(f => foodItemHtml(f, SEC_LABELS[secOf(f)])).join('')}</div>`
+      : `<div class="cat-empty">Nessun alimento trovato per “${esc(document.getElementById('catalogSearch').value.trim())}”.<br><button class="btn-secondary btn-small" onclick="openFoodModal()">+ Crea nuovo alimento</button></div>`;
+    body.scrollTop = 0;
+    return;
+  }
+
+  index.style.display = '';
+  const used = mostUsedFoods();
+  let topHtml = '';
+  if (used.length) {
+    topHtml = `<div class="cat-sec top" id="sec-top"><div class="cat-sec-head"><span>Più usati</span><span>ultimi 90 giorni</span></div>${used.map(x => foodItemHtml(x.f, `usato ${x.n} ${x.n === 1 ? 'volta' : 'volte'} • porzione ${x.f.defQty || 100}${secOf(x.f) === 'bevanda' ? 'ml' : 'g'}`)).join('')}</div>`;
+  } else {
+    const fav = sortFoods(foods.filter(f => f.quick));
+    if (fav.length) topHtml = `<div class="cat-sec top" id="sec-top"><div class="cat-sec-head"><span>Preferiti</span><span>${fav.length}</span></div>${fav.map(f => foodItemHtml(f)).join('')}</div>`;
+  }
+
+  const secs = Object.keys(SEC_LABELS).map(sec => ({ sec, list: sortFoods(foods.filter(f => secOf(f) === sec)) })).filter(x => x.list.length);
+  index.innerHTML = (topHtml ? `<button onclick="jumpToSection('sec-top')">${used.length ? 'Più usati' : 'Preferiti'}</button>` : '') +
+    secs.map(x => `<button onclick="jumpToSection('sec-${x.sec}')">${esc(SEC_LABELS[x.sec])}</button>`).join('');
+  body.innerHTML = legend + topHtml + secs.map(x => `
+    <div class="cat-sec" id="sec-${x.sec}">
+      <div class="cat-sec-head"><span>${esc(SEC_LABELS[x.sec])}</span><span>${x.list.length}</span></div>
+      ${x.list.map(f => foodItemHtml(f)).join('')}
+    </div>`).join('');
+}
+
+function jumpToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+let catalogHistory = false;
+function openCatalog() {
+  document.getElementById('catalogSearch').value = '';
+  renderCatalog();
+  document.getElementById('catalogPage').classList.add('open');
+  document.getElementById('catalogBody').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  try { history.pushState({ catalog: true }, ''); catalogHistory = true; } catch (e) {}
+}
+function hideCatalog() {
+  document.getElementById('catalogPage').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeCatalog() {
+  if (catalogHistory) { catalogHistory = false; history.back(); } else hideCatalog();
+}
+// tasto "indietro" di Android: chiude prima la scheda, poi il catalogo
+window.addEventListener('popstate', () => {
+  if (document.getElementById('addSheet').classList.contains('open')) closeSheet();
+  catalogHistory = false;
+  hideCatalog();
+});
+function catalogIsOpen() { return document.getElementById('catalogPage').classList.contains('open'); }
+
+// ---------- scheda quantità ----------
+let sheetFoodId = null;
+
+function openSheet(id) {
+  const f = getFood(id);
+  if (!f) return;
+  sheetFoodId = id;
+  const unit = secOf(f) === 'bevanda' ? 'ml' : 'g';
+  document.getElementById('sheetSec').textContent = SEC_LABELS[secOf(f)] || '';
+  document.getElementById('sheetName').textContent = f.name;
+  document.getElementById('sheetPer100').textContent = `per 100 ${unit}: ${Math.round(f.kcal)} kcal • C ${f.carb}g • P ${f.prot}g • G ${f.fat}g`;
+  document.getElementById('sheetUnit').textContent = unit;
+  document.getElementById('sheetQty').value = f.defQty || 100;
+  document.getElementById('sheetMeal').value = document.getElementById('mealType').value;
+  const d = f.defQty || 100;
+  const portions = [[`½ porz. ${r1(d / 2)}${unit}`, r1(d / 2)], [`1 porz. ${d}${unit}`, d], [`2 porz. ${d * 2}${unit}`, d * 2]];
+  if (![d / 2, d, d * 2].includes(100)) portions.push([`100${unit}`, 100]);
+  document.getElementById('sheetPortions').innerHTML = portions.map(([l, v]) => `<span class="chip" onclick="setSheetQty(${v})">${l}</span>`).join('');
+  updateSheetStar();
+  updateSheet();
+  document.getElementById('addSheet').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('addSheet').classList.remove('open');
+  sheetFoodId = null;
+}
+
+function setSheetQty(v) { document.getElementById('sheetQty').value = v; updateSheet(); }
+
+function stepSheetQty(dir) {
+  const f = getFood(sheetFoodId);
+  const step = f && (f.defQty || 100) <= 30 ? 5 : 10;
+  const cur = num('sheetQty') || 0;
+  setSheetQty(Math.max(step, Math.round((cur + dir * step) / step) * step));
+}
+
+function updateSheet() {
+  const f = getFood(sheetFoodId);
+  if (!f) return;
+  const qty = num('sheetQty') || 0;
   const m = macrosFor(f, qty);
-  el.textContent = `= ${m.kcal} kcal • C ${m.carb}g • P ${m.prot}g • G ${m.fat}g`;
+  document.getElementById('shKcal').textContent = m.kcal;
+  document.getElementById('shCarb').textContent = m.carb;
+  document.getElementById('shProt').textContent = m.prot;
+  document.getElementById('shFat').textContent = m.fat;
+  const tot = totalsFor(curDate());
+  const s = S.settings;
+  const k = Math.round(s.kcal - tot.kcal - m.kcal);
+  const c = r1(s.carb - tot.carb - m.carb);
+  document.getElementById('sheetAfter').innerHTML =
+    `Dopo restano: <b class="${k < 0 ? 'over' : ''}">${k} kcal</b> • <b class="${c < 0 ? 'over' : ''}">${c}g carbo</b>`;
+  document.getElementById('sheetAddBtn').textContent = `Aggiungi a ${document.getElementById('sheetMeal').value}`;
+}
+
+function updateSheetStar() {
+  const f = getFood(sheetFoodId);
+  const b = document.getElementById('sheetStar');
+  const on = !!(f && f.quick);
+  b.textContent = on ? '★' : '☆';
+  b.classList.toggle('star-on', on);
+}
+
+async function toggleFavorite() {
+  const f = getFood(sheetFoodId);
+  if (!f) return;
+  await upsertFood({ ...f, quick: !f.quick });
+  updateSheetStar();
+  renderFoods();
+  if (catalogIsOpen()) renderCatalog();
+  showToast(f.quick ? 'Tolto dai preferiti' : 'Aggiunto ai preferiti');
+}
+
+function editFromSheet() {
+  const id = sheetFoodId;
+  closeSheet();
+  openFoodModal(id);
+}
+
+function addFromSheet() {
+  const f = getFood(sheetFoodId);
+  const qty = num('sheetQty') || 0;
+  if (!f || qty <= 0) return;
+  const meal = document.getElementById('sheetMeal').value;
+  document.getElementById('mealType').value = meal;
+  closeSheet();
+  addEntries([makeEntry(curDate(), meal, f, qty)], `${shortName(f.name)} ${qty}${secOf(f) === 'bevanda' ? 'ml' : 'g'} → ${meal}`);
 }
 
 // ================= RENDER =================
@@ -1382,7 +1672,7 @@ function openFoodModal(id) {
   document.getElementById('foodModalTitle').textContent = f ? 'Modifica alimento' : 'Nuovo alimento';
   document.getElementById('cfId').value = f ? f.id : '';
   document.getElementById('cfName').value = f ? f.name : '';
-  document.getElementById('cfCat').value = f ? (f.cat || 'altro') : 'proteina';
+  document.getElementById('cfCat').value = f ? secOf(f) : 'carne';
   document.getElementById('cfDefaultQty').value = f ? f.defQty : 100;
   document.getElementById('cfKcal').value = f ? f.kcal : '';
   document.getElementById('cfCarb').value = f ? f.carb : '';
@@ -1397,10 +1687,11 @@ async function saveFoodForm() {
   if (!name) { showToast('Inserisci il nome.'); return; }
   const id = document.getElementById('cfId').value || ('custom_' + uid());
   const existing = getFood(id);
+  const sec = document.getElementById('cfCat').value;
   const f = {
     ...(existing || {}),
-    id, name,
-    cat: document.getElementById('cfCat').value,
+    id, name, sec,
+    cat: sec,
     defQty: num('cfDefaultQty') || 100,
     kcal: num('cfKcal') || 0,
     carb: num('cfCarb') || 0,
@@ -1409,47 +1700,47 @@ async function saveFoodForm() {
     quick: document.getElementById('cfQuick').checked,
     hidden: false
   };
-  S.foods = S.foods.filter(x => x.id !== id);
-  S.foods.push(f);
-  await dbPut('foods', f);
+  await upsertFood(f);
   closeModal('foodModal');
   renderFoods();
-  document.getElementById('foodSearch').value = '';
-  renderFoodSelect();
-  document.getElementById('foodSelect').value = f.id;
-  onFoodSelectChange();
+  if (catalogIsOpen()) {
+    renderCatalog();
+    if (!existing) openSheet(f.id);
+  }
   showToast(existing ? 'Alimento aggiornato' : 'Alimento salvato');
 }
 
 async function hideFood(id) {
   const f = getFood(id);
   if (!f) return;
-  const updated = { ...f, hidden: true };
-  S.foods = S.foods.map(x => x.id === id ? updated : x);
-  await dbPut('foods', updated);
+  await upsertFood({ ...f, hidden: true });
   renderFoods();
   showToast(`${shortName(f.name)} rimosso`, 'Annulla', async () => {
-    const back = { ...updated, hidden: false };
-    S.foods = S.foods.map(x => x.id === id ? back : x);
-    await dbPut('foods', back);
+    await upsertFood({ ...getFood(id), hidden: false });
     renderFoods();
   });
 }
 
 async function restoreDefaultFoods() {
   const restored = DEFAULT_FOODS.map(df => ({ ...df }));
-  S.foods = S.foods.filter(f => !DEFAULT_FOODS.some(df => df.id === f.id)).concat(restored);
+  // toglie le modifiche/rimozioni fatte agli alimenti del catalogo
+  const catalogIds = HAS_CATALOG ? new Set(CATALOG.map(c => c.id)) : new Set();
+  const toDelete = S.foods.filter(f => catalogIds.has(f.id)).map(f => f.id);
+  S.foods = S.foods.filter(f => !DEFAULT_FOODS.some(df => df.id === f.id) && !catalogIds.has(f.id)).concat(restored);
+  rebuildFoodIndex();
   await dbPutMany('foods', restored);
+  if (toDelete.length) await idbWrite('foods', st => toDelete.forEach(id => st.delete(id))).catch(onDbError);
   renderFoods();
   showToast('Alimenti predefiniti ripristinati');
 }
 
 function renderFoods() {
   const box = document.getElementById('foodsList');
-  const foods = visibleFoods().sort((a, b) => a.name.localeCompare(b.name, 'it'));
-  box.innerHTML = foods.map(f => `
+  // qui solo gli alimenti personali o modificati; il catalogo completo è nella pagina Alimenti
+  const foods = S.foods.map(f => getFood(f.id)).filter(f => f && !f.hidden).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+  box.innerHTML = `<p class="muted mb8">Alimenti tuoi o modificati. Il catalogo completo (${visibleFoods().length} voci) è in Diario → Cerca alimento.</p>` + foods.map(f => `
     <div class="food-row">
-      <div>${esc(shortName(f.name))}${f.quick ? ' ⭐' : ''}
+      <div>${esc(shortName(f.name))}${f.quick ? ' <span style="color:var(--fat);">★</span>' : ''}
         <small>${f.kcal} kcal • C ${f.carb} • P ${f.prot} • G ${f.fat} (per 100g)</small>
       </div>
       <div class="log-actions">
@@ -1458,7 +1749,6 @@ function renderFoods() {
       </div>
     </div>`).join('');
   renderQuickChips();
-  renderFoodSelect();
 }
 
 // ================= IMPOSTAZIONI =================
@@ -1678,7 +1968,10 @@ document.addEventListener('visibilitychange', () => {
 async function init() {
   fillSelect('mealType', MEALS);
   fillSelect('editLogMeal', MEALS);
-  fillSelect('cfCat', Object.keys(CATS), Object.values(CATS));
+  fillSelect('cfCat', Object.keys(SEC_LABELS), Object.values(SEC_LABELS));
+  fillSelect('sheetMeal', MEALS);
+  document.getElementById('sheetMeal').addEventListener('change', updateSheet);
+  document.getElementById('addSheet').addEventListener('click', e => { if (e.target.id === 'addSheet') closeSheet(); });
   document.getElementById('mealType').value = defaultMealForNow();
   document.getElementById('appVersion').textContent = 'v' + APP_VERSION;
 
