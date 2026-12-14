@@ -5,6 +5,23 @@ Ogni versione va pubblicata cambiando il numero in **due** punti:
 
 ---
 
+## 1.5.0 — 14 dicembre 2026
+
+**Coach automatico** (gratuito, tutto sul telefono, funziona anche offline)
+- Nuova card **"Piano per chiudere la giornata"** in cima alla scheda Coach.
+  - Guarda cosa resta (kcal, carboidrati, proteine, grassi) e quali pasti mancano, in base all'ora: dopo le 11 non propone più la colazione, dopo le 15:30 il pranzo, dopo le 19 lo spuntino.
+  - Costruisce i pasti dal catalogo con le grammature: proteina + verdura + olio, e se mancano calorie un formaggio, avocado, olive o frutta secca.
+  - Rispetta il budget di carboidrati, contando anche quelli della proteina.
+  - Dà la precedenza a ciò che lei mangia di più, evita le uova se già mangiate e non ripete gli stessi alimenti tra un pasto e l'altro.
+- **Si ricalcola da solo** a ogni alimento aggiunto o tolto. "Cambia" propone un altro piatto per quel pasto, "Aggiungi" lo mette nel diario, "Aggiungi tutto il piano" li inserisce tutti.
+- Mostra **come si chiude la giornata** seguendo il piano, e avvisa se i carboidrati sono quasi finiti o se le calorie sono già superate (in quel caso non propone altro cibo).
+- Se tutti i pasti sono già registrati ma restano calorie, propone uno spuntino.
+- Nel **Diario**, sotto il bilancio, una riga "Coach" dice cosa manca per chiudere la giornata; toccandola si apre il piano.
+- **Note del coach**: andamento degli ultimi 7 giorni registrati (giorni sopra la soglia di carboidrati, media di proteine, calorie e acqua).
+- Le "Proposte per un pasto" a richiesta restano disponibili sotto.
+
+---
+
 ## 1.4.0 — 11 dicembre 2026
 
 **Aspetto**

@@ -534,6 +534,42 @@
     .scan-status { font-size: 0.84rem; font-weight: 600; margin-bottom: 10px; color: var(--text); }
     .scan-manual { display: flex; gap: 8px; }
     .scan-manual input { font-family: var(--mono); }
+    /* ---------- v1.5: coach automatico ---------- */
+    .plan-rem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .plan-rem div { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; text-align: center; padding: 7px 2px; position: relative; overflow: hidden; }
+    .plan-rem div::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--faint); }
+    .plan-rem div:nth-child(2)::after { background: var(--carb); }
+    .plan-rem div:nth-child(3)::after { background: var(--prot); }
+    .plan-rem div:nth-child(4)::after { background: var(--fat); }
+    .plan-rem b { display: block; font-family: var(--mono); font-size: 0.95rem; font-weight: 600; }
+    .plan-rem b.neg { color: var(--carb); }
+    .plan-rem span { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .plan-msg { font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); border-left: 2px solid var(--prot); background: var(--bg); margin-bottom: 8px; }
+    .plan-msg.warn { border-left-color: var(--carb); }
+    .plan-msg.good { border-left-color: var(--ok); }
+    .plan-meal { border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-bottom: 8px; background: var(--bg); }
+    .plan-meal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .plan-meal-head b { font-size: 0.9rem; }
+    .plan-meal-head span { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .plan-meal ul { list-style: none; margin-bottom: 8px; }
+    .plan-meal li { font-size: 0.84rem; padding: 2px 0 2px 14px; position: relative; }
+    .plan-meal li::before { content: ''; position: absolute; left: 2px; top: 0.78em; width: 6px; height: 1px; background: var(--faint); }
+    .plan-meal li b { font-family: var(--mono); font-weight: 600; }
+    .plan-meal-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .plan-meal-foot .m { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .plan-meal-foot .btns { display: flex; gap: 6px; }
+    .plan-end { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); margin: 4px 0 10px; }
+    .plan-end b { color: var(--text); }
+    .plan-end b.over { color: var(--carb); }
+    .plan-end b.ok { color: var(--ok); }
+    .plan-hint { margin-top: 9px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .plan-hint .lbl { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ok); font-weight: 700; margin-right: 6px; }
+    .plan-hint .go { color: var(--muted); font-size: 1.1rem; }
+    .note-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+    .note-row:last-child { border-bottom: none; }
+    .note-row i { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; background: var(--ok); }
+    .note-row i.warn { background: var(--carb); }
+    .note-row i.info { background: var(--prot); }
   </style>
 </head>
 <body>
@@ -612,6 +648,7 @@
       </div>
     </div>
     <div class="elec-row" id="elecRow"></div>
+    <div class="plan-hint" id="planHint" onclick="switchTab('coach')" style="display:none;"></div>
   </div>
 
   <!-- TAB DIARIO -->
@@ -685,8 +722,20 @@
 
   <!-- TAB COACH -->
   <div id="tab-coach" class="tab-panel">
+    <div class="card" id="autoPlanCard">
+      <div class="card-title"><span>Piano per chiudere la giornata</span><span class="badge ok" id="planBadge">automatico</span></div>
+      <div id="planStatus"></div>
+      <div id="planMeals"></div>
+      <div id="planFooter"></div>
+    </div>
+
     <div class="card">
-      <div class="card-title"><span>Coach al grammo</span><span class="badge">Auto</span></div>
+      <div class="card-title"><span>Note del coach</span><span class="badge">ultimi 7 giorni</span></div>
+      <div id="coachNotes"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Proposte per un pasto</span><span class="badge">a richiesta</span></div>
       <p class="muted mb10">Costruisce piatti dal catalogo con le grammature calcolate sui macro che restano. Mette prima i cibi che usi di più, evita le uova se le hai già mangiate e le proteine già usate oggi. "Altre proposte" cambia i piatti.</p>
       <div class="grid-2 mb10">
         <div>
@@ -998,7 +1047,7 @@
 <script src="alimenti.js"></script>
 <script>
 // ⚠️ Ad ogni aggiornamento cambia questo numero E quello in sw.js
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 const MEALS = ['Colazione', 'Pranzo', 'Spuntino', 'Cena', 'Bevande / Extra'];
 const CATS = {
@@ -1967,6 +2016,301 @@ function shiftDate(n) {
   renderAll();
 }
 
+// ================= COACH AUTOMATICO (tutto sul telefono) =================
+// Guarda cosa manca alla giornata e quali pasti restano (in base all'ora),
+// poi costruisce un piano dal catalogo per arrivare in pari con i macro. Si ricalcola a ogni modifica.
+const PLAN_SHARE = { 'Colazione': 0.25, 'Pranzo': 0.35, 'Spuntino': 0.1, 'Cena': 0.3 };
+const PLAN_END_HOUR = { 'Colazione': 11, 'Pranzo': 15.5, 'Spuntino': 19, 'Cena': 24 };
+const PLAN_MEALS = ['Colazione', 'Pranzo', 'Spuntino', 'Cena'];
+let planRounds = {};
+let planRoundsKey = '';
+
+function plannedMeals(date) {
+  const today = todayStr();
+  if (date < today) return [];
+  const logged = new Set(entriesFor(date).map(e => e.meal));
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  return PLAN_MEALS.filter(m => !logged.has(m) && (date > today || h < PLAN_END_HOUR[m]));
+}
+
+function planSnackOk(f, hasEggs) {
+  const sec = secOf(f);
+  if ((hasEggs && sec === 'uova') || f.carb > 10 || f.kcal < 40 || f.hidden) return false;
+  if (['frutta_secca', 'dolci', 'frutta', 'uova', 'ricette'].includes(sec)) return f.kcal >= 60 && !/burro|farina|semi|cacao|eritritolo|stevia/i.test(f.name);
+  if (sec === 'formaggi') return f.prot >= 15;
+  if (sec === 'salumi') return f.prot >= 20;
+  if (sec === 'latticini') return f.prot >= 8;
+  return false;
+}
+
+function planItemsTotals(items) {
+  return items.reduce((a, it) => {
+    const m = macrosFor(getFood(it.foodId), it.qty);
+    a.kcal += m.kcal; a.carb += m.carb; a.prot += m.prot; a.fat += m.fat;
+    return a;
+  }, { kcal: 0, carb: 0, prot: 0, fat: 0 });
+}
+
+function buildPlanMeal(meal, kT, pT, cBudget, ctx) {
+  const round = planRounds[meal] || 0;
+  const foods = visibleFoods().filter(f => !f.recipe || meal === 'Spuntino');
+  const fresh = f => !ctx.usedToday.has(f.id) && !ctx.taken.has(shortName(f.name));
+  const pickFirst = (list) => (list.find(fresh) || list[0] || null);
+  const items = [];
+  const add = (f, q) => { if (f && q > 0) items.push({ foodId: f.id, qty: q }); };
+  const kc = (f, q) => macrosFor(f, q).kcal;
+
+  if (meal === 'Spuntino') {
+    const cBud = Math.max(cBudget, 1.5);
+    const cands = pageOf(rankFoods(foods.filter(f => planSnackOk(f, ctx.eggs)), ctx.usage, f => (f.carb <= 1.5 ? 1.5 : f.carb <= 4 ? 0.5 : 0) + (f.kcal >= 250 ? 0.5 : 0)), round);
+    const ordered = cands.filter(fresh).concat(cands.filter(f => !fresh(f)));
+    let chosen = null, q = 0;
+    for (const f of ordered) {
+      const d = f.defQty || 30;
+      q = Math.min(d * 1.5, Math.max(d * 0.5, round5(Math.max(80, kT) / f.kcal * 100)));
+      if (f.carb > 0 && f.carb * q / 100 > cBud) q = Math.floor(cBud / f.carb * 100 / 5) * 5;
+      if (q >= Math.max(10, d * 0.5)) { chosen = f; break; }
+    }
+    if (!chosen) return null;
+    add(chosen, q);
+  } else if (meal === 'Colazione') {
+    const okB = f => {
+      const sec = secOf(f);
+      if (ctx.eggs && sec === 'uova') return false;
+      if (f.carb > 5 || f.prot < 8) return false;
+      if (sec === 'salumi') return f.prot >= 20;
+      return ['uova', 'latticini', 'formaggi'].includes(sec) && f.prot >= 9;
+    };
+    const p = pickFirst(pageOf(rankFoods(foods.filter(okB), ctx.usage, f => (secOf(f) === 'uova' ? 2 : secOf(f) === 'latticini' ? 1.5 : 0)), round));
+    if (!p) return null;
+    const cap = secOf(p) === 'uova' ? 180 : secOf(p) === 'latticini' ? 250 : 80;
+    add(p, Math.min(cap, Math.max(secOf(p) === 'uova' ? 60 : 40, round5(pT / p.prot * 100))));
+    let left = kT - planItemsTotals(items).kcal;
+    if (left > 110) {
+      const extra = pickFirst(pageOf(rankFoods(foods.filter(f => ['frutta_secca', 'salumi', 'frutta'].includes(secOf(f)) && f.carb <= 6 && f.kcal >= 100 && !/burro|farina|semi|lardo|guanciale/i.test(f.name) && f.id !== p.id), ctx.usage), round));
+      if (extra) add(extra, Math.min(40, Math.max(10, round5(left / extra.kcal * 100))));
+    }
+  } else {
+    // Pranzo / Cena: proteina + verdura + olio per completare
+    const mainOk = f => {
+      const sec = secOf(f);
+      if (!['carne', 'pesce', 'mare', 'uova', 'salumi'].includes(sec)) return false;
+      if (f.prot < 12 || f.carb > 5 || (ctx.eggs && sec === 'uova')) return false;
+      if (sec === 'salumi' && f.fat > 25) return false;
+      return true;
+    };
+    const p = pickFirst(pageOf(rankFoods(foods.filter(mainOk), ctx.usage, f => SEC_BONUS_MAIN[secOf(f)] || 0), round));
+    if (!p) return null;
+    const capP = secOf(p) === 'salumi' ? 100 : 260;
+    let pq = Math.min(capP, Math.max(60, round5(Math.max(pT, 20) / p.prot * 100)));
+    // se la proteina da sola sfora le calorie del pasto, la riduce
+    pq = Math.min(pq, Math.max(60, round5(kT * 0.85 / p.kcal * 100)));
+    add(p, pq);
+    const vegBudget = cBudget - planItemsTotals(items).carb;
+    if (vegBudget >= 0.8) {
+      const vegs = pageOf(rankFoods(foods.filter(f => secOf(f) === 'verdura' && f.carb <= 3.5 && f.kcal > 0), ctx.usage, f => VEG_BONUS[f.id] || 0), round);
+      const v = pickFirst(vegs);
+      if (v) {
+        let vq = 150;
+        if (v.carb * 1.5 > vegBudget) vq = Math.floor(vegBudget / v.carb * 100 * 0.9 / 5) * 5;
+        if (vq >= 50) add(v, Math.min(200, vq));
+      }
+    }
+    const oil = getFood('olio_evo') || foods.find(f => secOf(f) === 'grassi');
+    let left = kT - planItemsTotals(items).kcal;
+    const og = Math.min(20, Math.round(left / 9));
+    if (oil && og >= 4) add(oil, og);
+    // se mancano ancora calorie: formaggio, avocado, olive o frutta secca (pochi carboidrati)
+    left = kT - planItemsTotals(items).kcal;
+    const carbRoom = cBudget - planItemsTotals(items).carb;
+    if (left > 90) {
+      const fillers = pageOf(rankFoods(foods.filter(f => {
+        const sec = secOf(f);
+        if (f.id === p.id || f.carb > 4 || f.kcal < 120) return false;
+        if (sec === 'formaggi') return f.prot >= 15;
+        return ['avocado', 'olive', 'noci', 'mandorle', 'nocciole', 'macadamia', 'pecan'].some(k => normalizeText(f.name).includes(k));
+      }), ctx.usage, f => (secOf(f) === 'formaggi' ? 1 : 0)), round);
+      let added = 0, room = carbRoom;
+      for (const f of fillers.filter(fresh).concat(fillers.filter(x => !fresh(x)))) {
+        if (left <= 90 || added >= 2) break;
+        let q = Math.min(f.kcal > 500 ? 30 : 100, Math.max(10, round5(left / f.kcal * 100)));
+        if (f.carb > 0 && f.carb * q / 100 > Math.max(room, 0)) q = Math.floor(Math.max(room, 0) / f.carb * 100 / 5) * 5;
+        if (q >= 10) {
+          add(f, q); added++;
+          left -= macrosFor(f, q).kcal; room -= macrosFor(f, q).carb;
+        }
+      }
+    }
+  }
+  items.forEach(it => { const f = getFood(it.foodId); ctx.taken.add(shortName(f.name)); if (secOf(f) === 'uova') ctx.eggs = true; });
+  return { meal, items, target: Math.round(kT), totals: planItemsTotals(items) };
+}
+
+function buildDayPlan(date) {
+  const key = date + '|' + entriesFor(date).length;
+  if (planRoundsKey.split('|')[0] !== date) planRounds = {};
+  planRoundsKey = key;
+  const s = S.settings;
+  const tot = totalsFor(date);
+  const rem = { kcal: s.kcal - tot.kcal, carb: s.carb - tot.carb, prot: s.prot - tot.prot, fat: s.fat - tot.fat };
+  let meals = plannedMeals(date);
+  const res = { date, tot, rem, meals: [], past: date < todayStr() };
+  if (res.past) return res;
+  if (!meals.length && rem.kcal >= 150) meals = ['Spuntino'];
+  if (rem.kcal < 80 || !meals.length) return res;
+  const shareSum = meals.reduce((a, m) => a + PLAN_SHARE[m], 0);
+  const ctx = { usage: usageCounts(), usedToday: tot.usedFoods, taken: new Set(), eggs: tot.hasEggs };
+  let carbLeft = Math.max(0, rem.carb);
+  let kcalLeft = rem.kcal;
+  let protLeft = Math.max(0, rem.prot);
+  meals.forEach((m, i) => {
+    const restShare = meals.slice(i).reduce((a, x) => a + PLAN_SHARE[x], 0);
+    const share = PLAN_SHARE[m] / restShare;
+    const pm = buildPlanMeal(m, Math.max(80, kcalLeft * share), protLeft * share, carbLeft * share, ctx);
+    if (!pm) return;
+    res.meals.push(pm);
+    kcalLeft -= pm.totals.kcal; carbLeft = Math.max(0, carbLeft - pm.totals.carb); protLeft = Math.max(0, protLeft - pm.totals.prot);
+  });
+  res.end = res.meals.reduce((a, pm) => ({ kcal: a.kcal + pm.totals.kcal, carb: a.carb + pm.totals.carb, prot: a.prot + pm.totals.prot, fat: a.fat + pm.totals.fat }),
+    { kcal: tot.kcal, carb: tot.carb, prot: tot.prot, fat: tot.fat });
+  return res;
+}
+
+let lastPlan = null;
+
+function renderPlan() {
+  const date = curDate();
+  const plan = buildDayPlan(date);
+  lastPlan = plan;
+  const s = S.settings;
+  const { rem } = plan;
+  const statusEl = document.getElementById('planStatus');
+  const mealsEl = document.getElementById('planMeals');
+  const footEl = document.getElementById('planFooter');
+  if (!statusEl) return plan;
+
+  const remBox = (v, lbl, unit) => `<div><b class="${v < 0 ? 'neg' : ''}">${v < 0 ? '+' + Math.abs(Math.round(v)) : Math.round(v)}${unit}</b><span>${lbl}</span></div>`;
+  let html = `<div class="muted mb8">${date === todayStr() ? 'Ancora disponibile oggi' : 'Disponibile per ' + esc(fmtDate(date))} (in rosso quello già superato):</div>
+    <div class="plan-rem">${remBox(rem.kcal, 'kcal', '')}${remBox(rem.carb, 'carbo', 'g')}${remBox(rem.prot, 'prot', 'g')}${remBox(rem.fat, 'grassi', 'g')}</div>`;
+
+  const msgs = [];
+  if (plan.past) msgs.push(['', 'Il piano automatico lavora su oggi e sui prossimi giorni. Per i giorni passati trovi il riepilogo nello Storico.']);
+  else if (rem.carb < -0.5) msgs.push(['warn', `Carboidrati sopra il limite di ${r1(-rem.carb)}g. Per il resto di oggi il piano evita le verdure e usa solo alimenti quasi a zero carboidrati.`]);
+  else if (rem.carb <= 3 && !plan.past) msgs.push(['warn', 'Carboidrati quasi finiti: il piano usa alimenti quasi a zero carboidrati e poca verdura a foglia.']);
+  if (!plan.past && rem.kcal < -50) msgs.push(['warn', `Calorie sopra l'obiettivo di ${Math.round(-rem.kcal)} kcal. Per oggi conviene chiudere qui: acqua, tè e tisane non contano.`]);
+  else if (!plan.past && rem.kcal < 80) msgs.push(['good', 'Giornata praticamente chiusa: obiettivo calorico raggiunto.']);
+  const h = new Date().getHours();
+  if (!plan.past && date === todayStr() && h >= 17 && rem.prot > s.prot * 0.5 && rem.kcal >= 80) msgs.push(['', `Mancano ancora ${Math.round(rem.prot)}g di proteine: il piano mette al centro carne, pesce o uova.`]);
+  html += msgs.map(([c, t]) => `<div class="plan-msg ${c}">${t}</div>`).join('');
+  statusEl.innerHTML = html;
+
+  if (!plan.meals.length) {
+    mealsEl.innerHTML = plan.past || rem.kcal < 80 ? '' : '<div class="muted">Nessuna proposta possibile con gli alimenti disponibili.</div>';
+    footEl.innerHTML = '';
+    document.getElementById('planBadge').textContent = plan.past ? 'giorno passato' : (rem.kcal < 80 ? 'giornata chiusa' : 'automatico');
+    return plan;
+  }
+  document.getElementById('planBadge').textContent = `${plan.meals.length} ${plan.meals.length === 1 ? 'pasto' : 'pasti'}`;
+
+  mealsEl.innerHTML = plan.meals.map(pm => `
+    <div class="plan-meal">
+      <div class="plan-meal-head"><b>${esc(pm.meal)}</b><span>obiettivo ~${pm.target} kcal</span></div>
+      <ul>${pm.items.map(it => `<li><b>${it.qty}${secOf(getFood(it.foodId)) === 'bevanda' ? 'ml' : 'g'}</b> ${esc(shortName(getFood(it.foodId).name))}</li>`).join('')}</ul>
+      <div class="plan-meal-foot">
+        <span class="m">${Math.round(pm.totals.kcal)} kcal • C ${r1(pm.totals.carb)} • P ${r1(pm.totals.prot)} • G ${r1(pm.totals.fat)}</span>
+        <span class="btns">
+          <button class="btn-secondary btn-small" onclick="rerollPlanMeal('${esc(pm.meal)}')">Cambia</button>
+          <button class="btn-small" onclick="addPlanMeal('${esc(pm.meal)}')">Aggiungi</button>
+        </span>
+      </div>
+    </div>`).join('');
+
+  const e = plan.end;
+  const cls = (v, t, bad) => bad ? (v > t ? 'over' : 'ok') : (v >= t * 0.9 ? 'ok' : '');
+  footEl.innerHTML = `
+    <div class="plan-end">Con il piano chiudi a: <b class="${cls(e.kcal, s.kcal + 50, true)}">${Math.round(e.kcal)} kcal</b> • <b class="${cls(e.carb, s.carb, true)}">C ${r1(e.carb)}g</b> • <b class="${cls(e.prot, s.prot)}">P ${Math.round(e.prot)}g</b> • <b>G ${Math.round(e.fat)}g</b></div>
+    ${plan.meals.length > 1 ? '<button class="btn-block" onclick="addWholePlan()">Aggiungi tutto il piano</button>' : ''}
+    <p class="muted" style="font-size:0.7rem; margin-top:8px;">Il piano si ricalcola da solo a ogni alimento che aggiungi. "Cambia" propone un altro piatto per quel pasto. Puoi sempre modificare le grammature dopo averlo aggiunto.</p>`;
+  return plan;
+}
+
+function rerollPlanMeal(meal) {
+  planRounds[meal] = (planRounds[meal] || 0) + 1;
+  renderPlan();
+}
+
+function planEntries(pm) {
+  const date = curDate();
+  return pm.items.map(it => makeEntry(date, pm.meal, getFood(it.foodId), it.qty));
+}
+
+function addPlanMeal(meal) {
+  const pm = lastPlan && lastPlan.meals.find(x => x.meal === meal);
+  if (!pm) return;
+  addEntries(planEntries(pm), `${meal} del piano aggiunto`);
+}
+
+function addWholePlan() {
+  if (!lastPlan || !lastPlan.meals.length) return;
+  const list = lastPlan.meals.flatMap(planEntries);
+  addEntries(list, `Piano aggiunto (${list.length} voci)`);
+}
+
+// riga nel riepilogo del Diario
+function renderPlanHint() {
+  const el = document.getElementById('planHint');
+  if (!el) return;
+  const date = curDate();
+  if (date < todayStr()) { el.style.display = 'none'; return; }
+  const plan = buildDayPlan(date);
+  let text;
+  if (plan.rem.kcal < -50) text = `obiettivo superato di ${Math.round(-plan.rem.kcal)} kcal: per oggi chiudi qui`;
+  else if (plan.rem.kcal < 80) text = 'giornata chiusa, obiettivo raggiunto';
+  else if (plan.meals.length) text = 'per chiudere: ' + plan.meals.map(pm => `${pm.meal.toLowerCase()} ~${Math.round(pm.totals.kcal)} kcal`).join(' + ');
+  else { el.style.display = 'none'; return; }
+  el.innerHTML = `<span><span class="lbl">Coach</span>${esc(text)}</span><span class="go">›</span>`;
+  el.style.display = '';
+}
+
+// ---------- note del coach: andamento degli ultimi 7 giorni ----------
+function renderCoachNotes() {
+  const box = document.getElementById('coachNotes');
+  if (!box) return;
+  const s = S.settings;
+  const today = todayStr();
+  const days = [];
+  for (let i = 1; i <= 7; i++) {
+    const d = addDays(today, -i);
+    const t = totalsFor(d);
+    if (t.count) days.push({ d, t, w: dailyOf(d).water || 0 });
+  }
+  const notes = [];
+  if (days.length < 2) {
+    notes.push(['info', 'Servono almeno 2 giorni registrati (prima di oggi) per qualche osservazione sull’andamento.']);
+  } else {
+    const n = days.length;
+    const avg = k => days.reduce((a, x) => a + x.t[k], 0) / n;
+    const carbOver = days.filter(x => x.t.carb > s.carb).length;
+    const aP = avg('prot'), aK = avg('kcal');
+    if (carbOver === 0) notes.push(['ok', `Carboidrati sempre sotto i ${s.carb}g negli ultimi ${n} giorni registrati.`]);
+    else notes.push(['warn', `${carbOver} ${carbOver === 1 ? 'giorno' : 'giorni'} su ${n} sopra i ${s.carb}g di carboidrati. Controlla nello Storico quali alimenti li hanno fatti salire.`]);
+    if (aP < s.prot * 0.85) notes.push(['warn', `Proteine in media ${Math.round(aP)}g al giorno, sotto l'obiettivo di ${s.prot}g. Il piano di oggi ne tiene conto.`]);
+    else notes.push(['ok', `Proteine in media ${Math.round(aP)}g al giorno: in linea con l'obiettivo.`]);
+    if (aK > s.kcal * 1.08) notes.push(['warn', `Calorie in media ${Math.round(aK)} al giorno, sopra l'obiettivo di ${s.kcal}.`]);
+    else if (aK < s.kcal * 0.75) notes.push(['info', `Calorie in media ${Math.round(aK)} al giorno, parecchio sotto l'obiettivo di ${s.kcal}. Stare molto sotto per tanti giorni di fila non è lo scopo: se capita spesso, parlane con chi ti segue.`]);
+    else if (aK < s.kcal * 0.9) notes.push(['info', `Calorie in media ${Math.round(aK)} al giorno, un po' sotto l'obiettivo di ${s.kcal}.`]);
+    else notes.push(['ok', `Calorie in media ${Math.round(aK)} al giorno: vicine all'obiettivo.`]);
+    const wDays = days.filter(x => x.w > 0);
+    if (wDays.length) {
+      const aW = wDays.reduce((a, x) => a + x.w, 0) / wDays.length;
+      const tW = s.waterTarget || 8;
+      if (aW < tW * 0.75) notes.push(['info', `Acqua in media ${r1(aW)} bicchieri su ${tW}.`]);
+    }
+  }
+  box.innerHTML = notes.map(([c, t]) => `<div class="note-row"><i class="${c === 'ok' ? '' : c}"></i><span>${t}</span></div>`).join('');
+}
+
 // ================= COACH =================
 // Proposte costruite dal catalogo: una fonte proteica + verdura + (se serve) olio,
 // con le grammature calcolate sui macro che restano. Prima gli alimenti che lei usa di più.
@@ -2645,6 +2989,12 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 
 // ================= NOVITÀ =================
 const NEWS = {
+  '1.5.0': [
+    '<b>Coach automatico</b>: nella scheda Coach trovi il piano per chiudere la giornata, con i pasti che mancano e le grammature per arrivare in pari con i macro',
+    'Il piano <b>si ricalcola da solo</b> a ogni alimento aggiunto; “Cambia” propone un altro piatto, “Aggiungi” lo mette nel diario',
+    'Nel Diario, sotto il bilancio, una riga ti dice <b>cosa manca per chiudere</b> la giornata',
+    '<b>Note del coach</b>: com’è andata negli ultimi 7 giorni (carboidrati, proteine, calorie, acqua)'
+  ],
   '1.4.0': [
     '<b>Tema chiaro</b> (si cambia in Altro → Aspetto)',
     '<b>I miei pasti</b>: salva un pasto del diario e lo riaggiungi con un tocco',
@@ -2931,6 +3281,7 @@ function switchTab(tab) {
   document.getElementById('summaryCard').style.display = (tab === 'diario' || tab === 'coach') ? '' : 'none';
   if (tab === 'storico') renderHistory();
   if (tab === 'misure') renderMeasurements();
+  if (tab === 'coach') { renderPlan(); renderCoachNotes(); }
   if (tab === 'altro') renderSnapshots();
   window.scrollTo({ top: 0 });
 }
@@ -2942,6 +3293,8 @@ document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('cl
 function renderAll() {
   renderSummary();
   renderWater();
+  renderPlanHint();
+  if (document.getElementById('tab-coach').classList.contains('active')) { renderPlan(); renderCoachNotes(); }
   renderLog();
   renderCopyMealRow();
   renderHistory();
