@@ -1,8 +1,20 @@
-// ⚠️ Ad ogni aggiornamento cambia questo numero E APP_VERSION in index.html
-const VERSION = '1.5.0';
+// Service worker di KetoTrack: aggiornamenti e funzionamento offline.
+// Il numero di versione NON si cambia qui: index.html registra "sw.js?v=<versione>"
+// leggendo APP_VERSION da js/version.js. Un indirizzo nuovo = una versione nuova.
+const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const PREFIX = 'ketotrack-';
 const CACHE_NAME = PREFIX + VERSION;
-const ASSETS = ['./', './index.html', './manifest.json', './alimenti.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+
+// Tutti i file dell'app (se ne aggiungi uno, mettilo anche qui)
+const ASSETS = [
+  './', './index.html', './manifest.json', './alimenti.js',
+  './css/style.css',
+  './js/version.js', './js/core.js', './js/diario.js', './js/alimenti-ui.js', './js/storico.js',
+  './js/coach.js', './js/misure.js', './js/digiuno.js', './js/promemoria.js', './js/backup.js',
+  './js/scanner.js', './js/ricette.js', './js/app.js',
+  './vendor/zxing.min.js',
+  './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+];
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' = file freschi da GitHub, non dalla cache del browser
@@ -28,22 +40,30 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-  if (isPage) {
-    // Rete prima: con internet carica sempre l'ultima versione, offline usa la copia salvata
-    e.respondWith(
-      fetch(new Request(req.url, { cache: 'no-cache' }))
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html', { cacheName: CACHE_NAME }).then((r) => r || caches.match('./index.html')))
-    );
+  const isImage = /\.(png|svg|jpg|jpeg|webp|ico)$/i.test(url.pathname);
+  const isVendor = url.pathname.includes('/vendor/');
+
+  // Immagini e librerie esterne: dalla cache (non cambiano), altrimenti dalla rete
+  if (isImage || isVendor) {
+    e.respondWith(caches.match(req, { cacheName: CACHE_NAME }).then((cached) => cached || fetch(req)));
     return;
   }
+
+  // Pagina, script, stili, catalogo: rete prima, così pagina e script sono sempre della stessa versione;
+  // senza internet usa la copia salvata.
+  const key = isPage ? './index.html' : req;
   e.respondWith(
-    caches.match(req, { cacheName: CACHE_NAME }).then((cached) => cached || fetch(req))
+    fetch(new Request(req.url, { cache: 'no-cache' }))
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(key, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(key, { cacheName: CACHE_NAME })
+          .then((r) => r || caches.match(key, { ignoreSearch: true }))
+      )
   );
 });
