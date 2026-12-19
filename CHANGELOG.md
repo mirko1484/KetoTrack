@@ -1,7 +1,43 @@
 # KetoTrack — registro delle modifiche
 
-Ogni versione va pubblicata cambiando il numero in **due** punti:
-`APP_VERSION` in `index.html` e `VERSION` in `sw.js`.
+Dalla 1.6.0 il numero di versione si cambia in **un solo** punto: `js/version.js`.
+
+---
+
+## 1.6.0 — 19 dicembre 2026
+
+**Correzioni**
+- **Scanner su iPhone**: mancava la libreria ZXing (`vendor/zxing.min.js`), quindi sugli iPhone la scansione non partiva. Aggiunta (versione 0.23.0, licenza Apache 2.0 in `vendor/ZXING-LICENSE.txt`) e salvata per l'uso offline.
+- Un caffè, un tè o una bibita zero (meno di 10 kcal) non chiudono il digiuno.
+
+**Misure**
+- **Chetoni** (mmol/L) e **glicemia** (mg/dL): si salvano dal modulo delle misure, anche da soli. Il grafico dei chetoni mostra la fascia della chetosi nutrizionale (0,5–3 mmol/L).
+- **Peso**: linea della **media dei 7 giorni** sul grafico, **ritmo** in kg a settimana (retta sulle pesate delle ultime 4 settimane) e **stima** di quando si arriva al peso obiettivo.
+- Nello storico misure compaiono solo i valori inseriti, e per i chetoni salire è segnato come positivo.
+
+**Diario**
+- **Digiuno intermittente** nel riepilogo del giorno: "Inizia ora" o "Dall'ultimo pasto", contatore con obiettivo (16 ore, si cambia in Obiettivi), "Termina". Si chiude da solo quando si registra il primo alimento (con "Annulla"). Si può nascondere da Obiettivi.
+- **Fibre**: totale del giorno sotto i macro. Il catalogo ha le fibre di verdure, frutta, frutta secca e farine (tabella `FIBER` in `alimenti.js`); per i propri alimenti c'è il campo "Fibre".
+- **Etichette USA**: casella nel modulo alimento per togliere le fibre dai carboidrati (in Europa i carboidrati in etichetta sono già netti). Lo scanner prende anche le fibre da Open Food Facts.
+- **Avvisi dentro l'app**: acqua indietro rispetto all'ora, niente registrato dopo le 15, ultima pesata di più di 7 giorni fa. Si chiudono per la giornata con ✕ e si spengono da Altro → Promemoria.
+
+**Storico e coach**
+- **Riepilogo della settimana** (lunedì–domenica, con le frecce per le settimane passate): giorni registrati, giorni dentro carboidrati e calorie, medie dei macro, fibre, acqua, peso medio e differenza con la settimana prima, chetoni, glicemia, digiuni.
+- **Obiettivi che si adattano**: se il peso è fermo da circa 3 settimane pur restando nelle calorie, il coach propone −100 kcal (togliendo grassi, mai sotto 1200 kcal); se il calo supera l'1% del peso a settimana propone +100. Si applica con un tocco e si annulla; dopo un cambio aspetta 14 giorni.
+
+**Promemoria**
+- Altro → **Promemoria**: pranzo, cena, acqua ogni 2 ore, chetoni, peso settimanale, backup. "Aggiungi al calendario" crea un file `.ics` con eventi che si ripetono: suonano anche ad app chiusa (una web app senza server non può farlo da sola).
+
+**Annulla**
+- Ora anche dopo aver modificato una voce del diario, salvato gli obiettivi, salvato una misura e ripristinato gli alimenti predefiniti.
+
+**Codice**
+- `index.html` diviso: stili in `css/style.css`, codice in `js/` (un file per parte dell'app).
+- Versione in un solo punto (`js/version.js`): il service worker viene registrato come `sw.js?v=<versione>`.
+- Il service worker carica pagina, script e stili prima dalla rete (così sono sempre della stessa versione) e usa la copia salvata solo offline.
+- **Test automatici** (`npm test`, nessuna dipendenza): coach, backup, peso, digiuno, promemoria, riepilogo settimanale e controllo dei file. Girano anche su GitHub a ogni push.
+- Il backup (schema 3) contiene anche digiuni e promemoria; i backup vecchi si importano come prima.
+- Icona "copia su oggi" dello storico disegnata come le altre.
 
 ---
 

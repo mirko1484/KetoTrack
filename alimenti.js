@@ -228,3 +228,19 @@ const CATALOG = [
   { id: 'k_bibita_zero', name: 'Bibita zero zuccheri', sec: 'bevanda', kcal: 0.3, carb: 0, prot: 0, fat: 0, defQty: 330 },
   { id: 'k_tonica_zero', name: 'Acqua tonica zero', sec: 'bevanda', kcal: 1, carb: 0, prot: 0, fat: 0, defQty: 200 }
 ];
+
+// Fibre (g per 100 g), valori medi USDA/CREA arrotondati. Non contano nei carboidrati netti qui sopra:
+// servono solo a sapere quante fibre si mangiano. Un alimento senza voce qui = fibre non indicate.
+const FIBER = {
+  rucola: 1.6, iceberg: 1.2, olive: 3.3, mandorle: 12.5,
+  k_spinaci: 2.2, k_zucchine: 1.0, k_cavolfiore: 2.0, k_broccoli: 2.6, k_asparagi: 2.1, k_cetrioli: 0.5,
+  k_lattuga: 1.3, k_radicchio: 0.9, k_scarola: 3.1, k_sedano: 1.6, k_finocchi: 3.1, k_fagiolini: 2.7,
+  k_melanzane: 3.0, k_pomodori: 1.2, k_pomodorini: 1.2, k_peperoni: 2.0, k_champignon: 1.0,
+  k_cavolo_cappuccio: 2.5, k_verza: 3.1, k_cavolini: 3.8, k_carciofi: 5.4, k_bietole: 1.6, k_cime_rapa: 2.7,
+  k_ravanelli: 1.6, k_zucca: 0.5, k_cipolla: 1.7, k_aglio: 2.1, k_avocado: 6.7,
+  k_fragole: 2.0, k_lamponi: 6.5, k_more: 5.3, k_mirtilli: 2.4, k_limone_succo: 0.3, k_cocco: 9.0,
+  k_noci: 6.7, k_nocciole: 9.7, k_macadamia: 8.6, k_pecan: 9.6, k_brasile: 7.5, k_pistacchi: 10.6,
+  k_arachidi: 8.4, k_burro_arachidi: 5.0, k_burro_mandorle: 10.0, k_chia: 34.4, k_lino: 27.3,
+  k_semi_zucca: 6.0, k_cocco_rape: 16.3, k_farina_mandorle: 10.0, k_farina_cocco: 39.0, k_psillio: 85.0,
+  k_shirataki: 3.0, k_cacao: 33.0
+};
