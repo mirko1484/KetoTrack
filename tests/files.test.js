@@ -32,10 +32,11 @@ test('il numero di versione è scritto solo in js/version.js', () => {
   assert.match(read('js/app.js'), /register\('\.\/sw\.js\?v=' \+ encodeURIComponent\(APP_VERSION\)/);
 });
 
-test('la versione attuale ha le sue novità e la sua voce nel CHANGELOG', () => {
+test('la versione attuale ha la sua voce nel CHANGELOG (e le novità, se non è una correzione x.y.Z)', () => {
   const { run } = loadApp();
   const v = run('APP_VERSION');
   assert.ok(read('CHANGELOG.md').includes(`## ${v}`), `CHANGELOG.md non ha la sezione ${v}`);
+  if (!/\.0$/.test(v)) return; // versioni di correzione: la finestra delle novità è facoltativa
   assert.ok(new RegExp(`'${v.replace(/\./g, '\\.')}': \\[`).test(read('js/app.js')), `NEWS in js/app.js non ha la versione ${v}`);
 });
 

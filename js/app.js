@@ -106,6 +106,7 @@ function fillSelect(id, values, labels) {
 let lastSeenToday = todayStr();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  applySeason();
   const t = todayStr();
   if (t !== lastSeenToday) {
     if (curDate() === lastSeenToday) document.getElementById('currentDate').value = t;
