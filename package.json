@@ -1,6 +1,6 @@
 {
   "name": "ketotrack",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "Diario chetogenico (PWA). Nessuna dipendenza: servono solo per i test.",
   "scripts": {

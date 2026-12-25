@@ -9,7 +9,7 @@ const CACHE_NAME = PREFIX + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.json', './alimenti.js',
   './css/style.css',
-  './js/version.js', './js/core.js', './js/diario.js', './js/alimenti-ui.js', './js/storico.js',
+  './js/version.js', './js/stagione.js', './js/core.js', './js/diario.js', './js/alimenti-ui.js', './js/storico.js',
   './js/coach.js', './js/misure.js', './js/digiuno.js', './js/promemoria.js', './js/backup.js',
   './js/scanner.js', './js/ricette.js', './js/app.js',
   './vendor/zxing.min.js',

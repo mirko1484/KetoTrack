@@ -571,7 +571,7 @@ nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(
 .fast-head .lbl { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .fast-head b { font-family: var(--mono); font-size: 0.95rem; }
 .fast-head b.ok { color: var(--ok); }
-.fast-head .muted { font-size: 0.72rem; flex: 1; min-width: 0; }
+.fast-head .muted { font-size: 0.72rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fast-head .fast-btns { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 .fast-row:not(:has(.bar-bg)) .fast-head { margin-bottom: 0; }
 
@@ -599,3 +599,58 @@ nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(
 .wk-row b { font-family: var(--mono); font-weight: 600; text-align: right; font-size: 0.76rem; }
 .wk-row b.ok { color: var(--ok); }
 .wk-row b.bad { color: var(--carb); }
+
+/* ---------- TEMA DELLE FESTE (js/stagione.js: fino al 5 gennaio) ----------
+   Cambia solo sfondo e decorazioni: carte, testi e colori dei dati restano quelli normali. */
+:root[data-season="feste"] {
+  --snow: rgba(255, 255, 255, 0.7);
+  --feste-red: #C8442E;
+  --feste-green: #2E7D4F;
+  --feste-gold: #D9A43A;
+}
+:root[data-season="feste"][data-theme="light"] { --snow: #FFFFFF; }
+:root[data-season="feste"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(200, 68, 46, 0.10), transparent 45%),
+    radial-gradient(circle at 85% 8%, rgba(46, 125, 79, 0.12), transparent 45%);
+  background-attachment: fixed;
+}
+:root[data-season="feste"][data-theme="light"] body { background-color: #DCE6E1; }
+/* neve che scende dietro le carte */
+:root[data-season="feste"] body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle 3px at 6px 24px, var(--snow) 60%, transparent 100%),
+    radial-gradient(circle 2px at 50px 70px, var(--snow) 60%, transparent 100%),
+    radial-gradient(circle 3.5px at 100px 130px, var(--snow) 60%, transparent 100%),
+    radial-gradient(circle 2.5px at 16px 160px, var(--snow) 60%, transparent 100%),
+    radial-gradient(circle 2px at 120px 30px, var(--snow) 60%, transparent 100%),
+    radial-gradient(circle 3px at 70px 185px, var(--snow) 60%, transparent 100%);
+  background-size: 140px 200px;
+  animation: feste-snow 22s linear infinite;
+}
+:root[data-season="feste"][data-theme="light"] body::before { filter: drop-shadow(0 0 1px rgba(90, 110, 130, 0.45)); }
+@keyframes feste-snow { from { background-position: 0 0; } to { background-position: 40px 200px; } }
+:root[data-season="feste"] .container { position: relative; z-index: 1; }
+/* filo di lucine sotto l'intestazione */
+:root[data-season="feste"] header { padding-bottom: 18px; }
+:root[data-season="feste"] header::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 3px; height: 10px; pointer-events: none;
+  background:
+    radial-gradient(circle at 9px 6px, var(--feste-red) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 27px 6px, var(--feste-gold) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 45px 6px, var(--feste-green) 2.6px, transparent 3.4px),
+    linear-gradient(to bottom, transparent 2px, var(--border-strong) 2px, var(--border-strong) 3px, transparent 3px);
+  background-size: 54px 10px;
+  animation: feste-lights 2.4s ease-in-out infinite alternate;
+}
+@keyframes feste-lights { from { opacity: 0.75; } to { opacity: 1; } }
+/* fiocco di neve al posto del rombino nei titoli delle carte */
+:root[data-season="feste"] .card-title > span:first-child::before {
+  content: '❄'; width: auto; height: auto; border: none; transform: none;
+  font-size: 0.72rem; line-height: 1; color: var(--feste-red);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-season="feste"] body::before, :root[data-season="feste"] header::after { animation: none; }
+}

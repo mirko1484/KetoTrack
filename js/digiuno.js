@@ -95,7 +95,7 @@ function renderFast() {
     return;
   }
   const last = S.fasts[S.fasts.length - 1];
-  const lastTxt = last ? `ultimo ${fmtDuration(last.end - last.start)}` : 'tocca per iniziare';
+  const lastTxt = last ? `ultimo ${fmtDuration(last.end - last.start)}` : '';
   const lf = lastFoodTime();
   const fromFood = lf && Date.now() - lf < 20 * HOUR ? `<button class="btn-secondary btn-small" onclick="startFast(true)">Dall'ultimo pasto (${fmtClock(lf)})</button>` : '';
   el.innerHTML = `

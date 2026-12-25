@@ -4,6 +4,19 @@ Dalla 1.6.0 il numero di versione si cambia in **un solo** punto: `js/version.js
 
 ---
 
+## 1.6.1 — 25 dicembre 2026
+
+**Tema delle feste**
+- Fino al **5 gennaio 2027** compreso: neve che scende sullo sfondo (dietro le carte), lucine sotto l'intestazione e fiocchi di neve nei titoli. Funziona con il tema chiaro e con quello scuro.
+- Dal **6 gennaio** torna da solo lo stile normale, anche se l'app è rimasta aperta.
+- Cambia solo lo sfondo e le decorazioni: colori dei dati, testi e carte restano come prima. Se il telefono chiede meno animazioni, la neve resta ferma.
+- Le date sono in `js/stagione.js` (`FESTE_DAL`, `FESTE_FINO`).
+
+**Correzioni**
+- Riga del digiuno: la scritta "tocca per iniziare" andava a capo su tre righe sui telefoni stretti.
+
+---
+
 ## 1.6.0 — 19 dicembre 2026
 
 **Correzioni**
